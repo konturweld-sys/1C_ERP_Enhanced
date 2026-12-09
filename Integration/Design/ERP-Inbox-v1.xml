@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SystemIntegrationDesign system="ERP" version="1" status="design">
+  <Scope>Идемпотентный приём событий PDM → RabbitMQ → ERP через transactional Inbox.</Scope>
+  <CurrentState>
+    <Finding>Приёмник подтверждает исходное сообщение после фиксации бизнес-транзакции, что является правильной базовой последовательностью.</Finding>
+    <Finding>В текущем потоке нет полноценной дедупликации входящих сообщений по MessageId и проверке хеша содержимого.</Finding>
+    <Finding>Публикация обратного статуса выполняется отдельно от транзакции приёма и может разрываться с ней.</Finding>
+  </CurrentState>
+  <Target>
+    <Inbox name="ЕРП_InboxИнтеграции">
+      <Key>MessageId</Key>
+      <Fields>
+        <Field name="MessageId" type="UUID" required="true"/>
+        <Field name="PayloadHash" type="String" required="true" length="64" algorithm="SHA-256"/>
+        <Field name="SourceSystemInstance" type="String" required="true"/>
+        <Field name="EntityId" type="UUID" required="true"/>
+        <Field name="EntityType" type="String" required="true"/>
+        <Field name="EventType" type="String" required="true"/>
+        <Field name="EntityVersion" type="Number" required="true"/>
+        <Field name="SchemaVersion" type="Number" required="true"/>
+        <Field name="ProcessingState" type="Enum" required="true"/>
+        <Field name="ReceivedAt" type="DateTime" required="true"/>
+        <Field name="ProcessedAt" type="DateTime" required="false"/>
+        <Field name="ProcessingResult" type="String" required="false"/>
+      </Fields>
+    </Inbox>
+    <Processing>
+      <Rule>Проверка MessageId, хеша, версии, контракта и бизнес-обработка выполняются с атомарной фиксацией Inbox и бизнес-результата.</Rule>
+      <Rule>Повтор MessageId с тем же хешем не выполняет бизнес-запись повторно и подтверждается как уже обработанный.</Rule>
+      <Rule>Повтор MessageId с другим хешем переводится в конфликт и не применяется к бизнес-объекту.</Rule>
+      <Rule>Сообщение с устаревшей EntityVersion не перезаписывает более новое состояние.</Rule>
+      <Rule>ACK отправляется только после commit транзакции Inbox и бизнес-обработки.</Rule>
+      <Rule>Ошибка до commit не оставляет успешной отметки Inbox; дальнейшая политика retry/DLQ определяется классом ошибки.</Rule>
+    </Processing>
+  </Target>
+  <Migration>
+    <Rule>Сохранить совместимость с текущим publisher на период контролируемого перехода.</Rule>
+    <Rule>Обратные статусы не удалять до классификации их бизнес-смысла и замены техническими подтверждениями/событиями результата.</Rule>
+  </Migration>
+  <ValidationRequired>
+    <Item>Проверить уникальность ключа MessageId и конкурентную обработку одинакового сообщения.</Item>
+    <Item>Определить политику конфликтов версии и одинаковой версии с разным содержимым.</Item>
+    <Item>Определить границы обработки постоянных бизнес-ошибок и транспортных повторов.</Item>
+    <Item>Согласовать поведение текущего error queue с Inbox и DLQ без потери исходного сообщения.</Item>
+  </ValidationRequired>
+</SystemIntegrationDesign>
