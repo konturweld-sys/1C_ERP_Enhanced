@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ErpConfirmedEntityIdentityRegister version="1" status="implementation-design" platformCompatibility="8.3.27">
+  <Purpose>Локальный регистр ERP подтверждённых EOR корпоративных идентичностей. Подтверждает право рассматривать входящий полный снимок, но не означает приём самого снимка.</Purpose>
+  <Register name="ЕРП_ПодтвержденныеКорпоративныеИдентичности" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed">
+    <Dimensions>
+      <Dimension name="EntityId" type="String" length="36" required="true" unique="true"/>
+    </Dimensions>
+    <Resources>
+      <Resource name="SourceSystemInstance" type="String" length="50" required="true"/>
+      <Resource name="EntityType" type="String" length="100" required="true"/>
+      <Resource name="SourceObjectId" type="String" length="150" required="true"/>
+      <Resource name="RegistrationMessageId" type="String" length="36" required="true"/>
+      <Resource name="CorrelationId" type="String" length="64" required="true"/>
+      <Resource name="ConfirmedAtUtc" type="DateTime" required="true"/>
+    </Resources>
+    <UniqueConstraints>
+      <Constraint name="UX_EntityId" fields="EntityId"/>
+      <Constraint name="UX_SourceIdentity" fields="SourceSystemInstance,EntityType,SourceObjectId"/>
+    </UniqueConstraints>
+  </Register>
+  <ProcessingRules>
+    <Rule id="1">При EntityRegistrationConfirmed проверить обязательные поля, аутентифицированного отправителя EOR и допустимость MessageId.</Rule>
+    <Rule id="2">Если EntityId и исходная идентичность ещё не зарегистрированы, записать подтверждение.</Rule>
+    <Rule id="3">Если повторно поступило то же подтверждение с теми же значениями, считать обработку идемпотентно успешной.</Rule>
+    <Rule id="4">Если EntityId уже связан с другой исходной идентичностью либо исходная идентичность связана с другим EntityId, не перезаписывать запись; остановить затронутую обработку и передать оператору/администратору.</Rule>
+    <Rule id="5">Фиксация подтверждённой идентичности и Inbox сообщения выполняется в одной транзакции.</Rule>
+    <Rule id="6">Подтверждение может прийти до или после полного снимка. Если снимок пришёл первым, он остаётся в состоянии ожидания идентичности и не применяется к бизнес-данным.</Rule>
+    <Rule id="7">После фиксации подтверждения обработчик может подобрать ожидающие снимки по EntityId и исходной идентичности для обычной проверки.</Rule>
+    <Rule id="8">Наличие записи в этом регистре — необходимое, но не достаточное условие приёма снимка. Дополнительно проверяются EntityType, версия, SchemaVersion, PayloadHash и MessageId.</Rule>
+  </ProcessingRules>
+  <Atomicity>
+    <Confirmation>Confirmed identity + successful Inbox result are committed atomically.</Confirmation>
+    <Snapshot>Business object changes + successful Inbox result are committed atomically.</Snapshot>
+    <BrokerAck>RabbitMQ ACK is sent only after the corresponding database transaction commits.</BrokerAck>
+  </Atomicity>
+  <OutOfOrder>
+    <SnapshotBeforeConfirmation>Persist as awaiting identity; do not create/update ERP business object; do not ACK until durable pending storage and Inbox receipt are committed.</SnapshotBeforeConfirmation>
+    <ConfirmationAfterSnapshot>Persist identity, then release eligible pending snapshot for normal validation and processing.</ConfirmationAfterSnapshot>
+  </OutOfOrder>
+</ErpConfirmedEntityIdentityRegister>
