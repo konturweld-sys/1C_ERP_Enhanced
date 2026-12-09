@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.1" encoding="UTF-8"?>
 <InboxProcessingAlgorithm system="ERP" version="1.0" status="design-proposal">
   <Scope>Проект алгоритма обработки одного валидного входящего Envelope в ERP. Не включает RabbitMQ consumer, транспорт, создание объектов метаданных или изменения рабочих баз.</Scope>
   <Preconditions>
@@ -6,6 +6,7 @@
     <Item>Для каждого поддерживаемого EntityType определены SchemaVersion, EventType, payload validator и бизнес-применитель.</Item>
     <Item>Бизнес-применитель выполняет только транзакционные операции в той же информационной базе; внешние побочные эффекты запрещены внутри транзакции.</Item>
     <Item>Один и тот же алгоритм каноникализации Envelope и SHA-256 используется источником и ERP.</Item>
+    <Item>Для направления PDM → ERP Payload является полным снимком состояния сущности на указанной EntityVersion; частичные payload и неявное удаление полей запрещены.</Item>
   </Preconditions>
   <InputContract>
     <Field name="MessageId" format="canonical-lowercase-UUID" required="true"/>
@@ -47,10 +48,10 @@
     </Phase>
     <Phase id="P3" name="EvaluateEntityVersion" transaction="same-as-P1">
       <Case condition="no prior state">Первое событие сущности; переход к бизнес-применителю, если EventType допускает создание или инициализацию.</Case>
-      <Case condition="incoming version less than stored version">StaleEvent. Не изменять бизнес-объект и EntityVersionState. Сохранить Inbox как терминальный результат только если политика допускает безопасное отбрасывание устаревшего события.</Case>
+      <Case condition="incoming version less than stored version">StaleSnapshot. Поскольку PDM → ERP передаёт полный снимок, более старая версия не может заменить уже применённое более новое состояние. Не изменять бизнес-объект и EntityVersionState; записать новую Inbox-запись с терминальным результатом Stale. После commit этот результат может считаться обработанным для ACK, когда транспортная ACK-политика будет утверждена. Это правило действительно только при монотонной EntityVersion и корректной модели tombstone/recreation.</Case>
       <Case condition="incoming version equals stored version and hash equals stored hash">DuplicateVersion. Не выполнять бизнес-операцию. Сохранить Inbox как терминальный результат без изменения EntityVersionState.</Case>
       <Case condition="incoming version equals stored version and hash differs">EntityVersionConflict. Не менять бизнес-объект и EntityVersionState; не перезаписывать исходные данные. Передать конфликт в будущую quarantine/операторскую политику.</Case>
-      <Case condition="incoming version greater than stored version">Разрешить обработку только после решения, являются ли payload полным снимком или дельтой и допустимы ли пропуски EntityVersion.</Case>
+      <Case condition="incoming version greater than stored version">Разрешить применение полного снимка независимо от величины разрыва EntityVersion. Применитель обязан привести ERP-сущность к полному состоянию из Payload, а не выполнить частичное обновление. Записать новую Inbox-запись и обновить EntityVersionState в той же транзакции. Пропуск версий допустим, поскольку промежуточные снимки не нужны для восстановления состояния; исключения — отдельные события/побочные эффекты, смысл которых ещё должен быть выражен явным контрактом.</Case>
     </Phase>
     <Phase id="P4" name="ApplyAndPersistAtomically" transaction="same-as-P1">
       <Step>Вызвать обработчик конкретной пары EntityType + EventType с уже проверенным payload.</Step>
@@ -67,7 +68,7 @@
   </Phases>
   <Concurrency>
     <Rule>Уникальность MessageId обеспечивается измерением Inbox, но одной проверки отсутствия записи недостаточно. Сериализация по MessageId должна происходить до чтения и до вставки.</Rule>
-    <Rule>Сериализация по EntityType + EntityId должна происходить до чтения версии и сохраняться до commit; это предотвращает параллельное применение двух версий в неверном порядке.</Rule>
+    <Rule>Сериализация по EntityType + EntityId должна происходить до чтения версии и сохраняться до commit; это предотвращает параллельное применение двух версий в неверном порядке. Если более новая версия обработана первой, более старая версия после ожидания блокировки классифицируется как StaleSnapshot и не меняет состояние.</Rule>
     <Rule>Проверить фактическую семантику управляемых блокировок 1С 8.3.27.1859 на ключе, для которого запись ещё отсутствует. Не считать это доказанным только по XML.</Rule>
     <Rule>Ограничить длительность транзакции; не выполнять сетевые вызовы и тяжёлую подготовку payload внутри блокировок.</Rule>
     <Rule>При конфликте блокировок/таймауте выполнять rollback и разрешать повтор; не обходить блокировку записью напрямую.</Rule>
@@ -90,8 +91,9 @@
     <Rule>Конфликты MessageId с разным hash и EntityVersion с разным hash не должны затирать исходную Inbox-запись. Для них необходима отдельная политика регистрации/карантина.</Rule>
   </ProcessingStateProposal>
   <UnresolvedDecisions>
-    <Decision id="D1" blocking="yes">Payload является полным snapshot или delta? При delta требуется непрерывность версии либо буферизация пропусков; при snapshot возможно применение более высокой версии с пропуском.</Decision>
-    <Decision id="D2" blocking="yes">Источник и правило назначения EntityVersion, включая удаление, восстановление и повторное создание сущности.</Decision>
+    <Decision id="D1" blocking="no" status="resolved">Для PDM → ERP Payload является полным снимком сущности. Разрыв EntityVersion допускается; более высокая версия заменяет состояние целиком, более низкая версия классифицируется как StaleSnapshot.</Decision>
+    <Decision id="D1a" blocking="yes">Подтвердить, что полный снимок включает все интегрируемые атрибуты и явные значения/маркеры для очистки полей; отсутствие свойства не трактуется как команда оставить старое значение.</Decision>
+    <Decision id="D2" blocking="yes">Источник и правило назначения EntityVersion, включая удаление, восстановление и повторное создание сущности. Версия должна монотонно возрастать в пределах стабильной идентичности EntityType + EntityId.</Decision>
     <Decision id="D3" blocking="yes">Точная спецификация canonical JSON и тест-векторы SHA-256 между PDM и ERP.</Decision>
     <Decision id="D4" blocking="yes">Окончательный словарь ProcessingState и постоянные/временные ошибки.</Decision>
     <Decision id="D5" blocking="yes">Quarantine/DLQ, retry policy и ACK для постоянных ошибок и конфликтов.</Decision>
@@ -107,7 +109,10 @@
     <Test id="T06">Два разных MessageId одной сущности сериализуются по составному ключу EntityType + EntityId.</Test>
     <Test id="T07">Меньшая версия не затирает большую; равная версия с тем же hash не повторяет операцию; равная версия с другим hash вызывает конфликт.</Test>
     <Test id="T08">Commit успешен, ACK не состоялся; повторная доставка распознаётся без повторного бизнес-изменения.</Test>
-    <Test id="T09">Проверка версии с пропуском номера проводится только после утверждения snapshot/delta semantics.</Test>
+    <Test id="T09">При сохранённой версии 9 входящий полный снимок версии 12 применяется; EntityVersionState становится 12, даже если версии 10 и 11 не поступали.</Test>
+    <Test id="T10">После применения версии 12 входящий полный снимок версии 10 фиксируется как Stale и не изменяет бизнес-объект или EntityVersionState.</Test>
+    <Test id="T11">Два параллельных сообщения одной сущности с версиями 12 и 13 приводят к итоговому состоянию версии 13 независимо от порядка получения блокировки.</Test>
+    <Test id="T12">Tombstone версии 13, затем запоздавший snapshot версии 12: сущность не восстанавливается.</Test>
   </TestPlan>
   <OutOfScope>
     <Item>RabbitMQ connection, consumer, ACK/NACK, queue bindings and DLQ declaration.</Item>
