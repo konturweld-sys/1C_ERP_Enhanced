@@ -17,11 +17,30 @@
 		<Metadata name="CommonPicture.Интеграция_ОбщаяКартинка1" id="bbec39fb-0fa3-4c4b-b30e-8bf55309ebc8" configVersion="85ffb4ce6817716384935d31b242d86ed5738cbe"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff" configVersion="86f90ab261f7030fc309928d0e27dd3b0e2b4ece"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ.Template" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff.0" configVersion="8d853025b907248c6bbb3ed80705f326cfe26eb5"/>
-		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="aec380575872c2b739e82d1c4358892e8cc1e01d"/>
+		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="ca9e1bc99628f5c69f57413f3a2d2adf8dab1282"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc" configVersion="7326a456a968cce1100e761e5e16ad224d0d4eb5"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма" id="12c629bf-618a-4b25-b8c2-257f5372503b" configVersion="663e0ba2004d0dfb23c66b241fc605a8e169f9f3"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма.Form" id="12c629bf-618a-4b25-b8c2-257f5372503b.0" configVersion="e7b7b0d5dfd67725d861e342b50831ddbd84b5b0"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.ObjectModule" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc.0" configVersion="d722afa41db39914f3e3a6dcf181bade8837fc1f"/>
+		<Metadata name="InformationRegister.ЕРП_InboxИнтеграции" id="5a9e63a9-abec-468a-b3b6-b1defe28c176" configVersion="e4386520d1c5213233e9c2bd58333ac6e1d80bd8">
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Dimension.MessageId" id="09216de3-88e6-426f-94f7-275bb6a5ad28"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.PayloadHash" id="202fc4f0-1a50-45f1-abac-fd1d061fe2a5"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EntityType" id="2befcfd0-51ba-461e-9ad3-6cbdb8d5971c"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EventType" id="2f57916e-1103-4c8a-8c8e-de04bcce9a2f"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.CorrelationId" id="377a256f-3e2a-4823-92e4-d117cd55a148"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EntityId" id="40c0a075-c462-47bc-9c43-6aba93a0358a"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.ProcessingResult" id="6621e9ec-9472-4b6b-a797-a6165b3d1187"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.SchemaVersion" id="79b82754-8e93-4d18-9d43-7aa988e8eea6"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EntityVersion" id="86f88994-0f7b-4f5c-adec-97b15656856a"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EnvelopeJson" id="8b141390-9ea7-422d-a35a-a7deedae4676"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.SourceObjectId" id="973dc1f1-1dd7-4af9-ade7-35ada0849ba2"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.CausationId" id="99249f70-0362-43fa-8184-4466abae0fa9"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EventTimestampUtc" id="9ba1cb54-00a6-46fc-a632-6af62a452ca1"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.ProcessedAtUtc" id="d51367c6-6e66-46f2-ae74-dffd50dcedac"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.ReceivedAtUtc" id="e4b0ce42-5ab8-4887-9733-51d0515470ef"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.ProcessingState" id="e56dc314-24e0-4805-bb2f-6c29abe5661e"/>
+			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.SourceSystemInstance" id="ec8e1962-339b-4a98-a65d-58c95e7ffb28"/>
+		</Metadata>
 		<Metadata name="InformationRegister.ЕРП_БлокировкаПриемаRabbitMQ" id="c4f966e8-8ebc-4e20-af95-bdfd5d4704ab" configVersion="22644d35ab9853a3e2b04bdc85c5b3b493227342">
 			<Metadata name="InformationRegister.ЕРП_БлокировкаПриемаRabbitMQ.Dimension.Ключ" id="869cfd1b-1acf-4180-838e-2251d1bd17d0"/>
 		</Metadata>
