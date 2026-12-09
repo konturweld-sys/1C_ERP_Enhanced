@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<InboxProcessingAlgorithm system="ERP" version="1.0" status="design-proposal">
+  <Scope>Проект алгоритма обработки одного валидного входящего Envelope в ERP. Не включает RabbitMQ consumer, транспорт, создание объектов метаданных или изменения рабочих баз.</Scope>
+  <Preconditions>
+    <Item>В расширении существуют штатно выгруженные регистры ЕРП_InboxИнтеграции и ЕРП_СостоянияИнтеграции.</Item>
+    <Item>Для каждого поддерживаемого EntityType определены SchemaVersion, EventType, payload validator и бизнес-применитель.</Item>
+    <Item>Бизнес-применитель выполняет только транзакционные операции в той же информационной базе; внешние побочные эффекты запрещены внутри транзакции.</Item>
+    <Item>Один и тот же алгоритм каноникализации Envelope и SHA-256 используется источником и ERP.</Item>
+  </Preconditions>
+  <InputContract>
+    <Field name="MessageId" format="canonical-lowercase-UUID" required="true"/>
+    <Field name="SourceSystemInstance" maxLength="50" required="true"/>
+    <Field name="EntityId" format="UUID" required="true"/>
+    <Field name="SourceObjectId" maxLength="150" required="true"/>
+    <Field name="EntityType" maxLength="50" required="true"/>
+    <Field name="EventType" maxLength="128" required="true"/>
+    <Field name="EntityVersion" integer="true" minimum="0" required="true"/>
+    <Field name="SchemaVersion" integer="true" minimum="0" required="true"/>
+    <Field name="Timestamp" format="UTC" required="true"/>
+    <Field name="Payload" type="JSON object" required="true"/>
+    <Field name="CorrelationId" format="UUID" required="false"/>
+    <Field name="CausationId" format="UUID" required="false"/>
+  </InputContract>
+  <Phases>
+    <Phase id="P0" name="ParseAndValidate" transaction="none">
+      <Step>Ограничить размер входного сообщения и разобрать JSON без потери исходного Envelope.</Step>
+      <Step>Проверить наличие обязательных полей, типы, длины, UUID, неотрицательные целые версии и UTC timestamp.</Step>
+      <Step>Проверить SourceSystemInstance, EntityType, EventType и SchemaVersion по allowlist/registry контракта.</Step>
+      <Step>Проверить payload по схеме конкретной пары EntityType + EventType + SchemaVersion.</Step>
+      <Step>Построить canonical Envelope строго по общей спецификации; вычислить SHA-256 UTF-8 bytes; сравнить с переданным/ожидаемым hash, если hash является частью внешнего контракта.</Step>
+      <Outcome>При невалидном сообщении бизнес-объекты и оба регистра не меняются. Сообщение направляется в будущую согласованную обработку постоянной ошибки/quarantine; ACK-политика пока не утверждена.</Outcome>
+    </Phase>
+    <Phase id="P1" name="BeginTransactionAndLockMessage" transaction="required">
+      <Step>Начать короткую транзакцию ERP.</Step>
+      <Step>Получить управляемую блокировку ключа Inbox MessageId до чтения существующей записи. Блокировка должна защищать и случай отсутствующей записи.</Step>
+      <Step>Прочитать Inbox по MessageId после получения блокировки.</Step>
+      <IfExists>
+        <SameHash>Не выполнять бизнес-операцию и не переписывать исходную запись. Зафиксировать транзакцию без изменения данных и вернуть DuplicateDelivery с ранее сохранённым результатом.</SameHash>
+        <DifferentHash>Не изменять существующую Inbox-запись, EntityVersionState или бизнес-объект. Завершить транзакцию без бизнес-изменений и вернуть MessageIdIntegrityConflict для будущей quarantine/операторской политики.</DifferentHash>
+      </IfExists>
+    </Phase>
+    <Phase id="P2" name="LockAndReadEntityState" transaction="same-as-P1">
+      <Step>Для нового MessageId получить управляемую блокировку составного ключа EntityType + EntityId в ЕРП_СостоянияИнтеграции до чтения состояния.</Step>
+      <Step>Прочитать LastAppliedEntityVersion, LastPayloadHash, LastMessageId для этой сущности.</Step>
+      <Rule>Единый порядок блокировок для всех обработчиков: сначала MessageId, затем EntityType + EntityId. Не вводить обратный порядок.</Rule>
+      <Rule>Если обработчик обслуживает несколько сущностей в одной транзакции (не входит в текущий scope), ключи сущностей должны блокироваться в детерминированном лексикографическом порядке.</Rule>
+    </Phase>
+    <Phase id="P3" name="EvaluateEntityVersion" transaction="same-as-P1">
+      <Case condition="no prior state">Первое событие сущности; переход к бизнес-применителю, если EventType допускает создание или инициализацию.</Case>
+      <Case condition="incoming version less than stored version">StaleEvent. Не изменять бизнес-объект и EntityVersionState. Сохранить Inbox как терминальный результат только если политика допускает безопасное отбрасывание устаревшего события.</Case>
+      <Case condition="incoming version equals stored version and hash equals stored hash">DuplicateVersion. Не выполнять бизнес-операцию. Сохранить Inbox как терминальный результат без изменения EntityVersionState.</Case>
+      <Case condition="incoming version equals stored version and hash differs">EntityVersionConflict. Не менять бизнес-объект и EntityVersionState; не перезаписывать исходные данные. Передать конфликт в будущую quarantine/операторскую политику.</Case>
+      <Case condition="incoming version greater than stored version">Разрешить обработку только после решения, являются ли payload полным снимком или дельтой и допустимы ли пропуски EntityVersion.</Case>
+    </Phase>
+    <Phase id="P4" name="ApplyAndPersistAtomically" transaction="same-as-P1">
+      <Step>Вызвать обработчик конкретной пары EntityType + EventType с уже проверенным payload.</Step>
+      <Step>Применить бизнес-изменения к объектам ERP в той же транзакции.</Step>
+      <Step>Записать Inbox с исходным EnvelopeJson, PayloadHash, ReceivedAtUtc, конечным ProcessingState, ProcessedAtUtc и ProcessingResult.</Step>
+      <Step>Создать или обновить ЕРП_СостоянияИнтеграции по EntityType + EntityId: LastAppliedEntityVersion, LastPayloadHash, LastMessageId, LastAppliedAtUtc.</Step>
+      <Invariant>Бизнес-изменения, новая Inbox-запись и EntityVersionState либо фиксируются вместе, либо вместе откатываются.</Invariant>
+    </Phase>
+    <Phase id="P5" name="CommitAndAcknowledge" transaction="commit-then-transport">
+      <Step>Зафиксировать транзакцию.</Step>
+      <Step>Только после подтверждённого commit вернуть вызывающему транспортному адаптеру результат, допускающий ACK.</Step>
+      <Step>Если commit завершился ошибкой или результат commit неизвестен, ACK не отправлять. Повторная доставка разрешается через проверку MessageId + PayloadHash.</Step>
+    </Phase>
+  </Phases>
+  <Concurrency>
+    <Rule>Уникальность MessageId обеспечивается измерением Inbox, но одной проверки отсутствия записи недостаточно. Сериализация по MessageId должна происходить до чтения и до вставки.</Rule>
+    <Rule>Сериализация по EntityType + EntityId должна происходить до чтения версии и сохраняться до commit; это предотвращает параллельное применение двух версий в неверном порядке.</Rule>
+    <Rule>Проверить фактическую семантику управляемых блокировок 1С 8.3.27.1859 на ключе, для которого запись ещё отсутствует. Не считать это доказанным только по XML.</Rule>
+    <Rule>Ограничить длительность транзакции; не выполнять сетевые вызовы и тяжёлую подготовку payload внутри блокировок.</Rule>
+    <Rule>При конфликте блокировок/таймауте выполнять rollback и разрешать повтор; не обходить блокировку записью напрямую.</Rule>
+  </Concurrency>
+  <FailureMatrix>
+    <Failure point="BeforeTransaction">Нет изменений в ERP; ACK запрещён до отдельного решения о постоянной ошибке.</Failure>
+    <Failure point="AfterLocksBeforeBusinessWrite">Rollback; Inbox и состояние сущности не меняются.</Failure>
+    <Failure point="DuringBusinessWrite">Rollback бизнес-изменений, Inbox и состояния.</Failure>
+    <Failure point="AfterInboxWriteBeforeStateWrite">Rollback всей транзакции.</Failure>
+    <Failure point="AfterStateWriteBeforeCommit">Rollback всей транзакции.</Failure>
+    <Failure point="CommitFailureOrUnknown">ACK запрещён; повторная доставка разрешается через MessageId + PayloadHash.</Failure>
+    <Failure point="AfterCommitBeforeAck">Повторная доставка обнаружит сохранённый MessageId и тот же hash; бизнес-операция повторно не выполняется.</Failure>
+  </FailureMatrix>
+  <ProcessingStateProposal status="not-approved">
+    <State name="Applied"/>
+    <State name="Stale"/>
+    <State name="DuplicateVersion"/>
+    <State name="Rejected"/>
+    <Rule>MessageId повтор с тем же hash не создаёт вторую Inbox-запись и не меняет исходное состояние; DuplicateDelivery — результат алгоритма, а не обязательное новое состояние строки.</Rule>
+    <Rule>Конфликты MessageId с разным hash и EntityVersion с разным hash не должны затирать исходную Inbox-запись. Для них необходима отдельная политика регистрации/карантина.</Rule>
+  </ProcessingStateProposal>
+  <UnresolvedDecisions>
+    <Decision id="D1" blocking="yes">Payload является полным snapshot или delta? При delta требуется непрерывность версии либо буферизация пропусков; при snapshot возможно применение более высокой версии с пропуском.</Decision>
+    <Decision id="D2" blocking="yes">Источник и правило назначения EntityVersion, включая удаление, восстановление и повторное создание сущности.</Decision>
+    <Decision id="D3" blocking="yes">Точная спецификация canonical JSON и тест-векторы SHA-256 между PDM и ERP.</Decision>
+    <Decision id="D4" blocking="yes">Окончательный словарь ProcessingState и постоянные/временные ошибки.</Decision>
+    <Decision id="D5" blocking="yes">Quarantine/DLQ, retry policy и ACK для постоянных ошибок и конфликтов.</Decision>
+    <Decision id="D6" blocking="yes">Конкретная карта EntityType/EventType → бизнес-обработчик ERP и транзакционные границы каждого обработчика.</Decision>
+    <Decision id="D7" blocking="yes">Экспериментальное подтверждение managed lock semantics и конкурентного поведения на тестовой базе 8.3.27.1859.</Decision>
+  </UnresolvedDecisions>
+  <TestPlan>
+    <Test id="T01">Первое валидное событие создаёт бизнес-объект, Inbox и state; все три результата commit.</Test>
+    <Test id="T02">Искусственная ошибка после бизнес-записи вызывает rollback всех трёх результатов.</Test>
+    <Test id="T03">Повтор MessageId + тот же hash не повторяет бизнес-операцию.</Test>
+    <Test id="T04">Повтор MessageId + другой hash блокируется как integrity conflict; исходная запись не меняется.</Test>
+    <Test id="T05">Два параллельных обработчика одного MessageId сериализуются.</Test>
+    <Test id="T06">Два разных MessageId одной сущности сериализуются по составному ключу EntityType + EntityId.</Test>
+    <Test id="T07">Меньшая версия не затирает большую; равная версия с тем же hash не повторяет операцию; равная версия с другим hash вызывает конфликт.</Test>
+    <Test id="T08">Commit успешен, ACK не состоялся; повторная доставка распознаётся без повторного бизнес-изменения.</Test>
+    <Test id="T09">Проверка версии с пропуском номера проводится только после утверждения snapshot/delta semantics.</Test>
+  </TestPlan>
+  <OutOfScope>
+    <Item>RabbitMQ connection, consumer, ACK/NACK, queue bindings and DLQ declaration.</Item>
+    <Item>Создание модулей, подписок, фоновых/регламентных заданий и новых регистров.</Item>
+    <Item>Изменение рабочих баз ERP/PDM и любых production services.</Item>
+  </OutOfScope>
+</InboxProcessingAlgorithm>
