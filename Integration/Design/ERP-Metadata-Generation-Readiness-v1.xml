@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MetadataGenerationReadiness system="ERP" version="1" status="static-analysis-complete-configurator-validation-pending">
+  <Repository branch="main" name="konturweld-sys/1C_ERP_Enhanced"/>
+  <Platform targetVersion="8.3.27.1859" compatibilityMode="Version8_3_27" metadataDumpVersion="2.20" actualInstalledVersionVerified="false"/>
+  <SourceEvidence>
+    <File path="Configuration.xml" observed="version=2.20; ConfigurationExtensionCompatibilityMode=Version8_3_27; DefaultRunMode=ManagedApplication"/>
+    <File path="ConfigDumpInfo.xml" observed="format=Hierarchical; version=2.20"/>
+    <File path="InformationRegisters/ЕРП_БлокировкаПриемаRabbitMQ.xml" observed="InformationRegister metadata object; generated type declarations; StringQualifiers example"/>
+    <File path="InformationRegisters/ЕРП_ПовторыСозданияНоменклатуры.xml" observed="InformationRegister metadata object; existing resource/dimension qualifier patterns"/>
+  </SourceEvidence>
+  <StaticTypeCompatibility>
+    <Type name="String" qualification="Length + AllowedLength" sourceEvidence="Existing ERP register uses xs:string with StringQualifiers"/>
+    <Type name="DateTime" qualification="DateFractions=DateTime" status="Supported by common 1C metadata model; verify serialization in exact ERP Configurator export before final metadata"/>
+    <Type name="Number" qualification="Digits + FractionDigits + AllowedSign" status="Exact new-register serialization must be generated/verified by ERP Configurator"/>
+    <Register name="ЕРП_InboxИнтеграции" dimensions="1" resources="15" status="design-mapped-not-generated"/>
+    <Register name="ЕРП_СостоянияИнтеграции" dimensions="2" resources="4" status="design-mapped-not-generated"/>
+  </StaticTypeCompatibility>
+  <GenerationRules>
+    <Rule>Use this repository's own metadata object XML version 2.20 and namespace declarations; do not copy PDM 2.6 serialization.</Rule>
+    <Rule>Generate new metadata UUIDs and all generated TypeId/ValueId through target 1C Configurator or supported platform dump process.</Rule>
+    <Rule>Do not copy generated identifiers from existing registers or infer ConfigDumpInfo configVersion hashes.</Rule>
+    <Rule>Configurator must update Configuration.xml ChildObjects and ConfigDumpInfo.xml consistently.</Rule>
+    <Rule>Do not hand-author a production-loadable claim until objects are imported, saved, and exported by Configurator 8.3.27.</Rule>
+  </GenerationRules>
+  <TransactionRisks>
+    <Item>Inbox, business object and ЕРП_СостоянияИнтеграции must commit atomically; confirm transaction boundaries in the actual receiver call chain.</Item>
+    <Item>Managed locks by MessageId and EntityType+EntityId require concurrent runtime tests.</Item>
+    <Item>Physical deletion dependencies must be mapped without changing the approved automatic-delete business rule.</Item>
+    <Item>Conflict quarantine/DLQ policy remains a prerequisite for safely acknowledging permanent conflicts and errors.</Item>
+  </TransactionRisks>
+  <IncrementalReleasePlan>
+    <Release id="ERP-01" scope="Add ЕРП_InboxИнтеграции metadata only" runtimeBehavior="none" gate="Configurator import/save/export succeeds; isolated extension update completes; no receiver behavior changed"/>
+    <Release id="ERP-02" scope="Add ЕРП_СостоянияИнтеграции metadata only" runtimeBehavior="none" gate="Independent configurator validation and update-time test; no event processing changed"/>
+    <Release id="ERP-03" scope="Add Inbox repository/validation code without RabbitMQ ACK or business writes" runtimeBehavior="inactive" gate="Syntax, contract, hash and conflict tests"/>
+    <Release id="ERP-04" scope="Add one event type to isolated consumer pilot" runtimeBehavior="test-only" gate="Atomicity, concurrency, stale-version and rollback tests"/>
+  </IncrementalReleasePlan>
+  <CurrentGate>BLOCKED: no target 1C Configurator 8.3.27 session or isolated test infobase is accessible from this work session. Static XML evidence is available from GitHub only.</CurrentGate>
+  <NextRequiredEvidence>Configurator-generated sample of a new InformationRegister on the exact ERP platform build, plus isolated test extension/configuration export.</NextRequiredEvidence>
+  <ProductionSafety>No production metadata, infobases, RabbitMQ queues, services, or active exchange have been changed.</ProductionSafety>
+</MetadataGenerationReadiness>
