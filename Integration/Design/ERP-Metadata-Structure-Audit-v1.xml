@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<IntegrationMetadataAudit version="1.0" repository="konturweld-sys/1C_ERP_Enhanced" branch="main" baselineCommit="104ff60c03ced089d235091824d7286f940d06b5">
+  <Purpose>Фиксация фактической структуры штатной XML-выгрузки перед созданием метаданных Inbox.</Purpose>
+  <Configuration>
+    <File path="Configuration.xml" metadataObjectVersion="2.20" uuid="9786f1ce-678f-4a1d-b94d-9a8ab4d42044"/>
+    <DeclaredCompatibilityMode>Version8_3_27</DeclaredCompatibilityMode>
+    <DeclaredExtensionCompatibilityMode>Version8_3_27</DeclaredExtensionCompatibilityMode>
+    <DefaultRunMode>ManagedApplication</DefaultRunMode>
+    <NamePrefix>Интеграция_</NamePrefix>
+    <DumpInfo path="ConfigDumpInfo.xml" format="Hierarchical" version="1.0"/>
+    <Note>Compatibility mode — свойство конфигурации, а не доказательство фактической версии платформы, которой выполнялась выгрузка. Версия ConfigDumpInfo отличается от metadataObjectVersion и не должна механически копироваться из Configuration.xml.</Note>
+  </Configuration>
+  <ObservedMetadata>
+    <InformationRegister path="InformationRegisters/ЕРП_ПовторыСозданияНоменклатуры.xml" uuid="b1000000-0000-4000-8000-000000000078" metadataObjectVersion="2.20" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed" dataHistory="DontUse">
+      <Dimension name="UUIDНоменклатуры" uuid="b1000000-0000-4000-8000-000000000087" type="xs:string" length="36" allowedLength="Variable"/>
+      <Resource name="КоличествоОшибок" uuid="b1000000-0000-4000-8000-000000000088" type="xs:decimal" digits="10" fractionDigits="0" allowedSign="Nonnegative"/>
+      <Resource name="ПоследняяОшибка" uuid="b1000000-0000-4000-8000-000000000089" type="xs:string" length="0" allowedLength="Variable"/>
+      <Resource name="ДатаПоследнейПопытки" uuid="b1000000-0000-4000-8000-00000000008a" type="xs:dateTime" dateFractions="DateTime"/>
+      <Resource name="УведомлениеОбОшибкеСоздано" uuid="b1000000-0000-4000-8000-00000000008b" type="xs:boolean"/>
+      <Resource name="УведомлениеОбУспехеСоздано" uuid="b1000000-0000-4000-8000-00000000008c" type="xs:boolean"/>
+      <GeneratedTypes count="7">Для регистра присутствуют Record, Manager, Selection, List, RecordSet, RecordKey, RecordManager; каждому типу заданы отдельные TypeId и ValueId. В этом существующем объекте используются UUID с локальным шаблоном b1000000-...; это не основание переиспользовать или генерировать новые идентификаторы тем же способом.</GeneratedTypes>
+    </InformationRegister>
+    <InformationRegister path="InformationRegisters/ЕРП_БлокировкаПриемаRabbitMQ.xml" uuid="c4f966e8-8ebc-4e20-af95-bdfd5d4704ab" metadataObjectVersion="2.20" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed">
+      <Dimension name="Ключ" uuid="869cfd1b-1acf-4180-838e-2251d1bd17d0" type="xs:string" length="50" allowedLength="Variable"/>
+    </InformationRegister>
+  </ObservedMetadata>
+  <ObservedIntegrationObjects>
+    <CommonModule name="ЕРП_ПриемИнтеграции" path="CommonModules/ЕРП_ПриемИнтеграции.xml" server="true" serverCall="true" privileged="false"/>
+    <ScheduledJob name="ЕРП_ПриемНоменклатурыИзPDM" path="ScheduledJobs/ЕРП_ПриемНоменклатурыИзPDM.xml" use="true" predefined="true" method="CommonModule.ЕРП_ПриемИнтеграции.ЕРП_ПринятьПакетыИзPDM"/>
+  </ObservedIntegrationObjects>
+  <DumpInfoRules>
+    <Rule>Новый объект должен быть добавлен в Configuration.xml в соответствующий ChildObjects с уникальным именем.</Rule>
+    <Rule>Новый объект и все его дочерние метаданные должны получить уникальные UUID и записи Metadata в ConfigDumpInfo.xml.</Rule>
+    <Rule>Для модулей, форм и расписаний ConfigDumpInfo содержит отдельные Metadata entries с соответствующими суффиксами.</Rule>
+    <Rule>ConfigDumpInfo версии 1.0 не заменять версией 2.20 только из-за версии MetadataObject.</Rule>
+  </DumpInfoRules>
+  <ValidationStatus>
+    <XmlStructure>Изучены реальные XML-примеры и структура файлов; проверка конфигуратором не выполнялась.</XmlStructure>
+    <PlatformImportValidation>Pending</PlatformImportValidation>
+    <OpenItems>
+      <Item>Уточнить фактическую версию платформы и штатный способ выгрузки, соответствующие этой ветке конфигурации.</Item>
+      <Item>Определить типы 1С для MessageId, PayloadHash, EntityVersion и хранения исходного Envelope с учётом ограничений конфигурации ERP.</Item>
+      <Item>Подтвердить UUID/TypeId/ValueId и правила вычисления configVersion штатным конфигуратором.</Item>
+      <Item>Спроектировать конкурентно-безопасную уникальность MessageId и атомарную фиксацию Inbox с бизнес-результатом.</Item>
+    </OpenItems>
+  </ValidationStatus>
+</IntegrationMetadataAudit>
