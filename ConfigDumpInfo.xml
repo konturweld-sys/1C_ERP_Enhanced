@@ -17,12 +17,12 @@
 		<Metadata name="CommonPicture.Интеграция_ОбщаяКартинка1" id="bbec39fb-0fa3-4c4b-b30e-8bf55309ebc8" configVersion="85ffb4ce6817716384935d31b242d86ed5738cbe"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff" configVersion="86f90ab261f7030fc309928d0e27dd3b0e2b4ece"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ.Template" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff.0" configVersion="8d853025b907248c6bbb3ed80705f326cfe26eb5"/>
-		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="ca9e1bc99628f5c69f57413f3a2d2adf8dab1282"/>
+		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="837ca39777e9c7b48e9486f115528e092f3e7a90"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc" configVersion="7326a456a968cce1100e761e5e16ad224d0d4eb5"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма" id="12c629bf-618a-4b25-b8c2-257f5372503b" configVersion="663e0ba2004d0dfb23c66b241fc605a8e169f9f3"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма.Form" id="12c629bf-618a-4b25-b8c2-257f5372503b.0" configVersion="e7b7b0d5dfd67725d861e342b50831ddbd84b5b0"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.ObjectModule" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc.0" configVersion="d722afa41db39914f3e3a6dcf181bade8837fc1f"/>
-		<Metadata name="InformationRegister.ЕРП_InboxИнтеграции" id="5a9e63a9-abec-468a-b3b6-b1defe28c176" configVersion="e4386520d1c5213233e9c2bd58333ac6e1d80bd8">
+		<Metadata name="InformationRegister.ЕРП_InboxИнтеграции" id="5a9e63a9-abec-468a-b3b6-b1defe28c176" configVersion="245148fc38a78f66829e868086b1f79e4a1e78d5">
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Dimension.MessageId" id="09216de3-88e6-426f-94f7-275bb6a5ad28"/>
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.PayloadHash" id="202fc4f0-1a50-45f1-abac-fd1d061fe2a5"/>
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EntityType" id="2befcfd0-51ba-461e-9ad3-6cbdb8d5971c"/>
@@ -58,6 +58,14 @@
 			<Metadata name="InformationRegister.ЕРП_ПовторыСозданияНоменклатуры.Resource.ДатаПоследнейПопытки" id="b1000000-0000-4000-8000-00000000008a"/>
 			<Metadata name="InformationRegister.ЕРП_ПовторыСозданияНоменклатуры.Resource.УведомлениеОбОшибкеСоздано" id="b1000000-0000-4000-8000-00000000008b"/>
 			<Metadata name="InformationRegister.ЕРП_ПовторыСозданияНоменклатуры.Resource.УведомлениеОбУспехеСоздано" id="b1000000-0000-4000-8000-00000000008c"/>
+		</Metadata>
+		<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции" id="9207b371-39f5-485c-88f6-68bccd317f2a" configVersion="6b870744b4beaf0d40adac519c22b2e1fa9c8144">
+			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Resource.LastAppliedAtUtc" id="09bc8b6b-97b3-477a-8efe-264295c7a416"/>
+			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Dimension.EntityId" id="0d7301cf-6d73-462f-99b2-c8d5702b7293"/>
+			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Resource.LastAppliedEntityVersion" id="4e4e59fb-1b35-4506-ac73-6927cffe6e1d"/>
+			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Dimension.EntityType" id="69ad2fed-3c5f-4da7-b86d-b605de36e36c"/>
+			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Resource.LastPayloadHash" id="95512968-6a8a-4dd6-bea0-f7c059d59e69"/>
+			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Resource.LastMessageId" id="d5d0046a-8d78-4dd3-a245-cb63305d4d6d"/>
 		</Metadata>
 		<Metadata name="Language.Русский" id="3da1c7c4-c1d6-4219-b3b9-35ec1e844d8d" configVersion="bf8f02321fa5eaa873f0426f9e0c7a7d838c3b8d"/>
 		<Metadata name="Role.Интеграция_ОсновнаяРоль" id="8b2cdae3-a921-4d0f-a8b7-1363efda21ec" configVersion="ff2150c3c3f5632458b46a9f6a2c5f108d088084"/>

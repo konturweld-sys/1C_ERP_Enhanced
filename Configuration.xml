@@ -54,7 +54,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.Интеграция_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.00.0</Version>
+			<Version>1.00.2</Version>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
 			<BriefInformation/>
 			<DetailedInformation/>
@@ -82,6 +82,7 @@
 			<InformationRegister>ЕРП_БлокировкаПриемаRabbitMQ</InformationRegister>
 			<InformationRegister>ЕРП_ПовторыСозданияНоменклатуры</InformationRegister>
 			<InformationRegister>ЕРП_InboxИнтеграции</InformationRegister>
+			<InformationRegister>ЕРП_СостоянияИнтеграции</InformationRegister>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>
