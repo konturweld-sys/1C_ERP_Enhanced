@@ -2,45 +2,69 @@
 <SystemIntegrationDesign system="ERP" version="1" status="design">
   <Scope>Идемпотентный приём событий PDM → RabbitMQ → ERP через transactional Inbox.</Scope>
   <CurrentState>
-    <Finding>Приёмник подтверждает исходное сообщение после фиксации бизнес-транзакции, что является правильной базовой последовательностью.</Finding>
-    <Finding>В текущем потоке нет полноценной дедупликации входящих сообщений по MessageId и проверке хеша содержимого.</Finding>
-    <Finding>Публикация обратного статуса выполняется отдельно от транзакции приёма и может разрываться с ней.</Finding>
+    <Finding>Текущий приёмник RabbitMQ должен сохранять ACK только после успешной фиксации бизнес-результата и Inbox.</Finding>
+    <Finding>Полная дедупликация по MessageId и проверка SHA-256 канонического Envelope должны быть реализованы в целевом потоке.</Finding>
+    <Finding>Текущий кандидат ЕРП_InboxИнтеграции в main не является допустимым для загрузки: EventType имеет длину 100 вместо 128, а ConfigDumpInfo.xml не содержит записей регистра.</Finding>
   </CurrentState>
   <Target>
-    <Inbox name="ЕРП_InboxИнтеграции">
-      <Key>MessageId</Key>
+    <Inbox name="ЕРП_InboxИнтеграции" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed" dataHistory="DontUse">
+      <Key>
+        <Field name="MessageId" type="String" length="36" allowedLength="Variable" required="true" format="canonical-lowercase-UUID"/>
+      </Key>
       <Fields>
-        <Field name="MessageId" type="UUID" required="true"/>
-        <Field name="PayloadHash" type="String" required="true" length="64" algorithm="SHA-256"/>
-        <Field name="SourceSystemInstance" type="String" required="true"/>
-        <Field name="EntityId" type="UUID" required="true"/>
-        <Field name="EntityType" type="String" required="true"/>
-        <Field name="EventType" type="String" required="true"/>
-        <Field name="EntityVersion" type="Number" required="true"/>
-        <Field name="SchemaVersion" type="Number" required="true"/>
-        <Field name="ProcessingState" type="Enum" required="true"/>
-        <Field name="ReceivedAt" type="DateTime" required="true"/>
-        <Field name="ProcessedAt" type="DateTime" required="false"/>
-        <Field name="ProcessingResult" type="String" required="false"/>
+        <Field name="PayloadHash" type="String" length="64" allowedLength="Variable" required="true" algorithm="SHA-256" input="canonical-Envelope-JSON"/>
+        <Field name="SourceSystemInstance" type="String" length="50" allowedLength="Variable" required="true"/>
+        <Field name="EntityId" type="String" length="36" allowedLength="Variable" required="true" format="UUID"/>
+        <Field name="SourceObjectId" type="String" length="150" allowedLength="Variable" required="true"/>
+        <Field name="EntityType" type="String" length="50" allowedLength="Variable" required="true"/>
+        <Field name="EventType" type="String" length="128" allowedLength="Variable" required="true"/>
+        <Field name="EntityVersion" type="Number" digits="15" fractionDigits="0" allowedSign="Nonnegative" required="true"/>
+        <Field name="SchemaVersion" type="Number" digits="5" fractionDigits="0" allowedSign="Nonnegative" required="true"/>
+        <Field name="EventTimestampUtc" type="DateTime" required="true"/>
+        <Field name="CorrelationId" type="String" length="36" allowedLength="Variable" required="false" format="UUID"/>
+        <Field name="CausationId" type="String" length="36" allowedLength="Variable" required="false" format="UUID"/>
+        <Field name="EnvelopeJson" type="String" length="0" allowedLength="Variable" required="true" format="JSON"/>
+        <Field name="ProcessingState" type="String" length="20" allowedLength="Variable" required="true"/>
+        <Field name="ReceivedAtUtc" type="DateTime" required="true"/>
+        <Field name="ProcessedAtUtc" type="DateTime" required="false"/>
+        <Field name="ProcessingResult" type="String" length="0" allowedLength="Variable" required="false"/>
       </Fields>
+      <StateVocabulary status="to-be-finalized">
+        <Rule>ProcessingState is stored as a String(20); the final allowed state values and transitions must be approved before implementing the consumer.</Rule>
+      </StateVocabulary>
     </Inbox>
+    <EntityVersionState name="ЕРП_СостоянияИнтеграции" status="separate-metadata-object-required">
+      <Key>EntityType + EntityId</Key>
+      <Fields>
+        <Field name="EntityType" type="String" length="50"/>
+        <Field name="EntityId" type="String" length="36"/>
+        <Field name="LastAppliedEntityVersion" type="Number" digits="15" fractionDigits="0" allowedSign="Nonnegative"/>
+        <Field name="LastPayloadHash" type="String" length="64"/>
+        <Field name="LastMessageId" type="String" length="36"/>
+        <Field name="LastAppliedAtUtc" type="DateTime"/>
+      </Fields>
+    </EntityVersionState>
     <Processing>
-      <Rule>Проверка MessageId, хеша, версии, контракта и бизнес-обработка выполняются с атомарной фиксацией Inbox и бизнес-результата.</Rule>
-      <Rule>Повтор MessageId с тем же хешем не выполняет бизнес-запись повторно и подтверждается как уже обработанный.</Rule>
-      <Rule>Повтор MessageId с другим хешем переводится в конфликт и не применяется к бизнес-объекту.</Rule>
-      <Rule>Сообщение с устаревшей EntityVersion не перезаписывает более новое состояние.</Rule>
-      <Rule>ACK отправляется только после commit транзакции Inbox и бизнес-обработки.</Rule>
-      <Rule>Ошибка до commit не оставляет успешной отметки Inbox; дальнейшая политика retry/DLQ определяется классом ошибки.</Rule>
+      <Rule>Validate the complete Envelope, schema version, identifiers and canonical JSON hash before applying business changes.</Rule>
+      <Rule>MessageId already stored with the same hash is a duplicate delivery: do not repeat the business operation; acknowledge only after confirming the prior committed result.</Rule>
+      <Rule>MessageId already stored with a different hash is an integrity conflict; do not apply it to the business object.</Rule>
+      <Rule>Compare EntityVersion with ЕРП_СостоянияИнтеграции. A stale version must not overwrite a newer state.</Rule>
+      <Rule>The same EntityVersion with a different hash is a version conflict and must be quarantined or rejected according to the approved error policy.</Rule>
+      <Rule>For a newer version, business changes, Inbox result and version state must commit in one transaction.</Rule>
+      <Rule>Send ACK only after the transaction containing business changes, Inbox and version state commits successfully.</Rule>
+      <Rule>A failure before commit must not leave a successful Inbox or version-state marker.</Rule>
     </Processing>
   </Target>
   <Migration>
-    <Rule>Сохранить совместимость с текущим publisher на период контролируемого перехода.</Rule>
-    <Rule>Обратные статусы не удалять до классификации их бизнес-смысла и замены техническими подтверждениями/событиями результата.</Rule>
+    <Rule>Preserve compatibility with the current RabbitMQ consumer and publisher during a controlled transition; do not activate a second consumer against the same queue until ownership and duplicate behavior are defined.</Rule>
+    <Rule>Do not remove reverse status messages until their business meaning is classified and replacement result events or technical acknowledgements are agreed.</Rule>
   </Migration>
   <ValidationRequired>
-    <Item>Проверить уникальность ключа MessageId и конкурентную обработку одинакового сообщения.</Item>
-    <Item>Определить политику конфликтов версии и одинаковой версии с разным содержимым.</Item>
-    <Item>Определить границы обработки постоянных бизнес-ошибок и транспортных повторов.</Item>
-    <Item>Согласовать поведение текущего error queue с Inbox и DLQ без потери исходного сообщения.</Item>
+    <Item>Generate the Inbox metadata using Configurator 8.3.27.1859; do not use the currently committed hand-authored candidate.</Item>
+    <Item>Prove that Configuration.xml and ConfigDumpInfo.xml are generated consistently with the register and all its fields.</Item>
+    <Item>Test unique MessageId behavior and concurrent processing of identical messages.</Item>
+    <Item>Finalize ProcessingState values, version conflict handling, retry and quarantine/DLQ policy.</Item>
+    <Item>Prove atomic commit of business changes, Inbox and ЕРП_СостоянияИнтеграции.</Item>
+    <Item>Confirm the current error queue behavior without losing the original message.</Item>
   </ValidationRequired>
 </SystemIntegrationDesign>
