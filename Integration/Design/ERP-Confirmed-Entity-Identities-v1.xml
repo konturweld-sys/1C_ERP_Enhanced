@@ -7,10 +7,10 @@
     </Dimensions>
     <Resources>
       <Resource name="SourceSystemInstance" type="String" length="50" required="true"/>
-      <Resource name="EntityType" type="String" length="100" required="true"/>
+      <Resource name="EntityType" type="String" length="50" required="true"/>
       <Resource name="SourceObjectId" type="String" length="150" required="true"/>
       <Resource name="RegistrationMessageId" type="String" length="36" required="true"/>
-      <Resource name="CorrelationId" type="String" length="64" required="true"/>
+      <Resource name="CorrelationId" type="String" length="36" required="true"/>
       <Resource name="ConfirmedAtUtc" type="DateTime" required="true"/>
     </Resources>
     <UniqueConstraints>
