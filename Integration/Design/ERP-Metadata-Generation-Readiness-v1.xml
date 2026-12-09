@@ -1,18 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MetadataGenerationReadiness system="ERP" version="1" status="candidate-rejected-configurator-regeneration-required">
+<MetadataGenerationReadiness system="ERP" version="1.1" status="metadata-export-reviewed-test-import-pending">
   <Repository branch="main" name="konturweld-sys/1C_ERP_Enhanced"/>
   <Platform targetVersion="8.3.27.1859" compatibilityMode="Version8_3_27" metadataDumpVersion="2.20" actualInstalledVersionVerified="false"/>
-  <CurrentCandidate path="InformationRegisters/ЕРП_InboxИнтеграции.xml" commit="28022d4652bc493649c39e66a9e5e77a2c87873c" status="do-not-load"/>
-  <StaticFindings>
-    <Finding>Configuration.xml contains a reference to ЕРП_InboxИнтеграции.</Finding>
-    <Finding>ConfigDumpInfo.xml contains zero Metadata entries for ЕРП_InboxИнтеграции.</Finding>
-    <Finding>Current candidate has one dimension and 16 resources, but EventType is String(100); required length is 128.</Finding>
-    <Finding>Current candidate UUIDs and generated type identifiers have not been confirmed by a штатный Configurator export.</Finding>
-    <Finding>Current candidate must not be loaded into a test or production infobase.</Finding>
-  </StaticFindings>
-  <RequiredShape>
-    <Register name="ЕРП_InboxИнтеграции" dimensions="1" resources="16" generatedTypes="7" expectedConfigDumpEntries="18"/>
+  <AcceptedMetadata>
+    <Register path="InformationRegisters/ЕРП_InboxИнтеграции.xml" name="ЕРП_InboxИнтеграции" dimensions="1" resources="16" generatedTypes="7" expectedConfigDumpEntries="18" status="export-reviewed"/>
     <Dimension name="MessageId" type="String" length="36" allowedLength="Variable"/>
+    <Register path="InformationRegisters/ЕРП_СостоянияИнтеграции.xml" name="ЕРП_СостоянияИнтеграции" dimensions="2" resources="4" generatedTypes="7" expectedConfigDumpEntries="7" status="export-reviewed"/>
+    <Dimension name="EntityType" type="String" length="50" allowedLength="Variable"/>
+    <Dimension name="EntityId" type="String" length="36" allowedLength="Variable"/>
+  </AcceptedMetadata>
+  <InboxFields>
     <Resource name="PayloadHash" type="String" length="64"/>
     <Resource name="SourceSystemInstance" type="String" length="50"/>
     <Resource name="EntityId" type="String" length="36"/>
@@ -29,14 +26,19 @@
     <Resource name="ReceivedAtUtc" type="DateTime"/>
     <Resource name="ProcessedAtUtc" type="DateTime"/>
     <Resource name="ProcessingResult" type="String" length="0"/>
-  </RequiredShape>
+  </InboxFields>
+  <EntityVersionStateFields>
+    <Resource name="LastAppliedEntityVersion" type="Number" digits="15" fractionDigits="0" allowedSign="Nonnegative"/>
+    <Resource name="LastPayloadHash" type="String" length="64" allowedLength="Variable"/>
+    <Resource name="LastMessageId" type="String" length="36" allowedLength="Variable"/>
+    <Resource name="LastAppliedAtUtc" type="DateTime"/>
+  </EntityVersionStateFields>
   <GenerationRules>
-    <Rule>Generate the metadata object and all UUID/GeneratedType identifiers in the штатный Configurator 8.3.27.1859.</Rule>
-    <Rule>Configurator must update Configuration.xml ChildObjects and ConfigDumpInfo.xml consistently; do not invent configVersion hashes.</Rule>
-    <Rule>Do not manually edit generated identifiers or claim loadability based on XML-only inspection.</Rule>
-    <Rule>Keep the existing candidate marked do-not-load until it is replaced by the complete Configurator export.</Rule>
+    <Rule>Оба регистра и все их UUID/GeneratedType созданы штатным Configurator; не редактировать генерируемые идентификаторы вручную.</Rule>
+    <Rule>Configuration.xml содержит ссылки на оба регистра; ConfigDumpInfo.xml содержит 18 записей Inbox и 7 записей EntityVersionState с совпадающими UUID.</Rule>
+    <Rule>Не генерировать configVersion вручную.</Rule>
   </GenerationRules>
-  <CurrentGate>BLOCKED: the committed candidate is internally inconsistent with ConfigDumpInfo.xml and has an incorrect EventType length. No Configurator validation has been demonstrated.</CurrentGate>
-  <NextRequiredEvidence>Complete Configurator export from ERP platform 8.3.27.1859 containing the Inbox register, its 1 dimension and 16 resources, seven GeneratedType declarations, and 18 matching ConfigDumpInfo entries.</NextRequiredEvidence>
+  <CurrentGate>METADATA_EXPORT_REVIEWED: структура обоих регистров и согласованность файлов проверены в GitHub main. Это не доказывает успешный импорт в информационную базу.</CurrentGate>
+  <NextRequiredEvidence>На отдельной изолированной тестовой базе ERP подтвердить загрузку расширения, UpdateDBCfg, наличие обоих регистров и round-trip выгрузку; после этого отдельно провести транзакционные и конкурентные испытания.</NextRequiredEvidence>
   <ProductionSafety>No production metadata, infobases, RabbitMQ queues, services or active exchange have been changed.</ProductionSafety>
 </MetadataGenerationReadiness>
