@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<SystemIntegrationDesign system="ERP" version="1" status="design">
-  <Scope>Идемпотентный приём событий PDM → RabbitMQ → ERP через transactional Inbox.</Scope>
+<SystemIntegrationDesign system="ERP" version="1.1" status="metadata-accepted-processing-design-in-progress">
+  <Scope>Идемпотентный приём событий PDM → RabbitMQ → ERP через transactional Inbox. Документ описывает контракт и целевую обработку; транспорт RabbitMQ не реализуется на этом этапе.</Scope>
   <CurrentState>
-    <Finding>Текущий приёмник RabbitMQ должен сохранять ACK только после успешной фиксации бизнес-результата и Inbox.</Finding>
-    <Finding>Полная дедупликация по MessageId и проверка SHA-256 канонического Envelope должны быть реализованы в целевом потоке.</Finding>
-    <Finding>Текущий кандидат ЕРП_InboxИнтеграции в main не является допустимым для загрузки: EventType имеет длину 100 вместо 128, а ConfigDumpInfo.xml не содержит записей регистра.</Finding>
+    <Finding>Штатная выгрузка расширения ERP из Configurator 8.3.27.1859 проверена в GitHub main: ЕРП_InboxИнтеграции содержит одно измерение MessageId и 16 ресурсов; семь GeneratedType и 18 соответствующих записей ConfigDumpInfo.</Finding>
+    <Finding>Штатная выгрузка ЕРП_СостоянияИнтеграции проверена: два измерения EntityType + EntityId, четыре ресурса, семь GeneratedType и семь соответствующих записей ConfigDumpInfo.</Finding>
+    <Finding>Configuration.xml содержит ссылки на оба регистра. Синоним Inbox: Входящие сообщения интеграции ERP.</Finding>
+    <Finding>Принята только структура метаданных. Импорт в изолированную тестовую базу, UpdateDBCfg, round-trip и транзакционные испытания ещё не выполнены.</Finding>
+    <Finding>RabbitMQ, очереди, службы и рабочие базы не изменялись.</Finding>
   </CurrentState>
   <Target>
     <Inbox name="ЕРП_InboxИнтеграции" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed" dataHistory="DontUse">
@@ -29,42 +31,59 @@
         <Field name="ProcessedAtUtc" type="DateTime" required="false"/>
         <Field name="ProcessingResult" type="String" length="0" allowedLength="Variable" required="false"/>
       </Fields>
-      <StateVocabulary status="to-be-finalized">
-        <Rule>ProcessingState is stored as a String(20); the final allowed state values and transitions must be approved before implementing the consumer.</Rule>
+      <StateVocabulary status="proposed-not-final">
+        <State name="Applied" meaning="Бизнес-изменения, Inbox и состояние сущности зафиксированы одной транзакцией."/>
+        <State name="Stale" meaning="Событие имеет версию ниже уже применённой; допускается только после утверждения семантики событий-снимков."/>
+        <State name="DuplicateVersion" meaning="Другая доставка MessageId той же версии и того же hash; бизнес-операция не повторяется."/>
+        <State name="Rejected" meaning="Валидное по структуре сообщение отклонено по утверждённой постоянной бизнес/схемной причине."/>
+        <Rule>Список состояний и правила ACK для постоянных ошибок требуют отдельного утверждения до реализации.</Rule>
+        <Rule>Промежуточное Received не является обязательной записью: при атомарной обработке Inbox появляется только в одной транзакции вместе с конечным результатом.</Rule>
       </StateVocabulary>
     </Inbox>
-    <EntityVersionState name="ЕРП_СостоянияИнтеграции" status="separate-metadata-object-required">
-      <Key>EntityType + EntityId</Key>
+    <EntityVersionState name="ЕРП_СостоянияИнтеграции" status="metadata-accepted">
+      <Key>
+        <Field name="EntityType" type="String" length="50" allowedLength="Variable"/>
+        <Field name="EntityId" type="String" length="36" allowedLength="Variable" format="UUID"/>
+      </Key>
       <Fields>
-        <Field name="EntityType" type="String" length="50"/>
-        <Field name="EntityId" type="String" length="36"/>
         <Field name="LastAppliedEntityVersion" type="Number" digits="15" fractionDigits="0" allowedSign="Nonnegative"/>
-        <Field name="LastPayloadHash" type="String" length="64"/>
-        <Field name="LastMessageId" type="String" length="36"/>
+        <Field name="LastPayloadHash" type="String" length="64" allowedLength="Variable" algorithm="SHA-256"/>
+        <Field name="LastMessageId" type="String" length="36" allowedLength="Variable" format="canonical-lowercase-UUID"/>
         <Field name="LastAppliedAtUtc" type="DateTime"/>
       </Fields>
     </EntityVersionState>
     <Processing>
-      <Rule>Validate the complete Envelope, schema version, identifiers and canonical JSON hash before applying business changes.</Rule>
-      <Rule>MessageId already stored with the same hash is a duplicate delivery: do not repeat the business operation; acknowledge only after confirming the prior committed result.</Rule>
-      <Rule>MessageId already stored with a different hash is an integrity conflict; do not apply it to the business object.</Rule>
-      <Rule>Compare EntityVersion with ЕРП_СостоянияИнтеграции. A stale version must not overwrite a newer state.</Rule>
-      <Rule>The same EntityVersion with a different hash is a version conflict and must be quarantined or rejected according to the approved error policy.</Rule>
-      <Rule>For a newer version, business changes, Inbox result and version state must commit in one transaction.</Rule>
-      <Rule>Send ACK only after the transaction containing business changes, Inbox and version state commits successfully.</Rule>
-      <Rule>A failure before commit must not leave a successful Inbox or version-state marker.</Rule>
+      <Rule>До бизнес-операций проверить полный Envelope, обязательные поля, типы, длины, UUID, SchemaVersion, EventType и hash канонического Envelope.</Rule>
+      <Rule>Hash вычисляется от согласованного канонического представления всего Envelope в UTF-8; правила каноникализации должны быть одинаковыми у производителя и потребителя. Нельзя хешировать произвольную сериализацию объекта 1С.</Rule>
+      <Rule>MessageId нормализуется к lowercase UUID до записи и сравнения. EntityId также валидируется как UUID; EntityType и SourceSystemInstance сверяются с разрешённым контрактом.</Rule>
+      <Rule>Для одного сообщения сначала сериализовать доступ к ключу Inbox MessageId, затем — к ключу сущности EntityType + EntityId. Все обработчики используют один и тот же порядок блокировок.</Rule>
+      <Rule>После блокировки MessageId повторно прочитать Inbox. Тот же MessageId и тот же PayloadHash означает повторную доставку: бизнес-операция не выполняется; подтверждается ранее зафиксированный результат. Тот же MessageId с другим hash — конфликт целостности; исходная запись Inbox не перезаписывается.</Rule>
+      <Rule>Под блокировкой ключа сущности прочитать ЕРП_СостоянияИнтеграции и сравнить EntityVersion. Меньшая версия — stale; равная версия с тем же hash — duplicate version; равная версия с другим hash — конфликт версии; большая версия допускается к обработке только после утверждения правил пропусков версий.</Rule>
+      <Rule>Для новой версии изменения бизнес-объекта, запись Inbox и обновление ЕРП_СостоянияИнтеграции выполняются в одной транзакции ERP.</Rule>
+      <Rule>Внешние эффекты (RabbitMQ publish, HTTP, email и другие вызовы вне транзакции БД) не выполняются внутри бизнес-транзакции. Для исходящих эффектов в дальнейшем потребуется отдельный transactional outbox или другой согласованный механизм.</Rule>
+      <Rule>ACK транспортного сообщения разрешён только после успешного commit транзакции или после подтверждения уже существующего committed результата для того же MessageId и hash.</Rule>
+      <Rule>При rollback не должно оставаться успешной записи Inbox, изменения бизнес-объекта или новой версии состояния.</Rule>
     </Processing>
   </Target>
+  <OpenDecisions>
+    <Item>Являются ли события полными снимками состояния или дельтами. От этого зависит, можно ли принимать EntityVersion выше LastAppliedEntityVersion более чем на единицу и безопасно ли отбрасывать старые версии.</Item>
+    <Item>Кто назначает EntityVersion, как гарантируется монотонность и как обрабатываются удаление/восстановление сущности.</Item>
+    <Item>Финальные EventType и payload-схемы для create, update, lifecycle change, decommission и physical delete.</Item>
+    <Item>Точный алгоритм canonical JSON: порядок свойств, числа, даты UTC, Unicode, escaping, null и пробелы; эталонные тест-векторы SHA-256.</Item>
+    <Item>Политика постоянных ошибок, конфликтов, quarantine/DLQ, повторов и ACK. Регистр карантина не входит в текущий этап.</Item>
+    <Item>Соответствие EntityType/EntityId конкретным объектам ERP и правила применения каждого EventType.</Item>
+    <Item>Точный механизм блокировок 1С и его доказательство на платформе 8.3.27.1859.</Item>
+  </OpenDecisions>
   <Migration>
-    <Rule>Preserve compatibility with the current RabbitMQ consumer and publisher during a controlled transition; do not activate a second consumer against the same queue until ownership and duplicate behavior are defined.</Rule>
-    <Rule>Do not remove reverse status messages until their business meaning is classified and replacement result events or technical acknowledgements are agreed.</Rule>
+    <Rule>Не запускать второй consumer на той же очереди, пока не определены владение очередью, порядок переключения и поведение дубликатов.</Rule>
+    <Rule>Не удалять обратные status-сообщения до классификации их бизнес-смысла и согласования replacement events или технических acknowledgements.</Rule>
   </Migration>
   <ValidationRequired>
-    <Item>Generate the Inbox metadata using Configurator 8.3.27.1859; do not use the currently committed hand-authored candidate.</Item>
-    <Item>Prove that Configuration.xml and ConfigDumpInfo.xml are generated consistently with the register and all its fields.</Item>
-    <Item>Test unique MessageId behavior and concurrent processing of identical messages.</Item>
-    <Item>Finalize ProcessingState values, version conflict handling, retry and quarantine/DLQ policy.</Item>
-    <Item>Prove atomic commit of business changes, Inbox and ЕРП_СостоянияИнтеграции.</Item>
-    <Item>Confirm the current error queue behavior without losing the original message.</Item>
+    <Item>Импорт обоих регистров в изолированную тестовую базу ERP, UpdateDBCfg и round-trip выгрузка.</Item>
+    <Item>Тесты одинакового MessageId с тем же и другим hash, включая параллельный запуск.</Item>
+    <Item>Тесты одной сущности с разными MessageId и одинаковыми/разными/переставленными EntityVersion.</Item>
+    <Item>Доказательство атомарности бизнес-изменения, Inbox и EntityVersionState при commit и rollback.</Item>
+    <Item>Проверка конфликтов блокировок, повторов после аварии и восстановления обработки.</Item>
   </ValidationRequired>
+  <Safety>На текущем этапе не подключать RabbitMQ, не создавать обработчики и не изменять рабочие базы.</Safety>
 </SystemIntegrationDesign>
