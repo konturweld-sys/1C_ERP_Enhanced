@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ERPPreMetadataVerification version="1.0">
+  <Scope platform="8.3.27.1859" compatibilityMode="Version8_3_27" extension="Интеграция"/>
+  <Evidence>
+    <Item path="Configuration.xml">Extension compatibility mode Version8_3_27; dump metadata version 2.20. This is not proof of the installed configurator build.</Item>
+    <Item path="CommonModules/ЕРП_ПриемИнтеграции/Ext/Module.bsl">Current message processing starts an explicit transaction, takes one global lock with key ПриемНоменклатуры, executes business handlers and commits or rolls back.</Item>
+    <Item path="InformationRegisters/ЕРП_БлокировкаПриемаRabbitMQ.xml">Existing lock register has a single String(50) key Ключ.</Item>
+    <Item path="InformationRegisters/ЕРП_ПовторыСозданияНоменклатуры.xml">Current metadata demonstrates Number(10,0), Nonnegative; String(36); String(0); DateTime; Boolean.</Item>
+    <Item path="Integration/Design/ERP-Inbox-Storage-Model-v1.xml">Proposed Inbox and entity-state registers; identifiers aligned to EOR limits.</Item>
+    <Item path="konturweld-sys/1C_EOR:Catalogs/ЭкземплярыСистем.xml">EOR CodeЭкземпляра has String(50).</Item>
+    <Item path="konturweld-sys/1C_EOR:Catalogs/ТипыСущностей.xml">EOR Type code length is 50.</Item>
+    <Item path="konturweld-sys/1C_EOR:Catalogs/ЛокальныеОбъекты.xml">EOR ТипВнешнегоОбъекта has String(100); ЛокальныйИдентификатор has String(150).</Item>
+  </Evidence>
+  <QualifierAssessment>
+    <ConfirmedFromERPExport>
+      <Type name="String" qualifiers="Length=36;AllowedLength=Variable"/>
+      <Type name="String" qualifiers="Length=50;AllowedLength=Variable"/>
+      <Type name="String" qualifiers="Length=0;AllowedLength=Variable"/>
+      <Type name="Number" qualifiers="Digits=10;FractionDigits=0;AllowedSign=Nonnegative"/>
+      <Type name="DateTime" serialization="xs:dateTime;DateFractions=DateTime"/>
+      <Type name="Boolean"/>
+    </ConfirmedFromERPExport>
+    <NotConfirmedOnERPPlatform>
+      <Type name="Number" proposed="Digits=15;FractionDigits=0;AllowedSign=Nonnegative">Existing ERP export proves Number serialization with 10 digits, not the proposed 15-digit precision. EOR metadata contains 15-digit Number usage, but ERP 8.3.27.1859 Configurator must still validate this extension's imported metadata.</Type>
+      <Type name="DateTime" proposedUsage="UTC semantics">XML DateTime type is present; UTC normalization is an application-level rule and is not established by the metadata qualifier.</Type>
+    </NotConfirmedOnERPPlatform>
+  </QualifierAssessment>
+  <Atomicity>
+    <Status>PARTIALLY_DESIGNED_NOT_VERIFIED</Status>
+    <Finding>The current ERP business processing is wrapped in a transaction, but no Inbox register exists. The current global lock serializes all nomenclature processing and does not implement MessageId idempotency or per-entity version locking.</Finding>
+    <RequiredTest id="ERP-TX-01">In an isolated copy, deliberately fail after writing Inbox but before the business operation completes. Verify that Inbox, entity-state register and business object all roll back.</RequiredTest>
+    <RequiredTest id="ERP-TX-02">Complete a successful event and verify that Inbox, entity-state and business result commit together.</RequiredTest>
+    <RequiredTest id="ERP-TX-03">Verify ACK is emitted only after transaction commit; a pre-commit failure must leave delivery unacknowledged or durably quarantined according to the agreed error policy.</RequiredTest>
+  </Atomicity>
+  <Concurrency>
+    <Status>DESIGN_DEFINED_RUNTIME_NOT_VERIFIED</Status>
+    <Algorithm>Lock MessageId, reread Inbox, compare PayloadHash; then lock EntityType + EntityId, reread last applied version, apply business event and write Inbox plus entity state in one transaction. ACK only after commit.</Algorithm>
+    <RequiredTest id="ERP-CON-01">Two sessions deliver the same MessageId and same hash concurrently. Exactly one business operation may execute; the other is recognized as duplicate.</RequiredTest>
+    <RequiredTest id="ERP-CON-02">Same MessageId with a different hash must be quarantined as a conflict and must not overwrite Inbox or business data.</RequiredTest>
+    <RequiredTest id="ERP-CON-03">Two different MessageIds for the same EntityType + EntityId with competing versions must serialize on the entity key; stale versions must not overwrite newer state.</RequiredTest>
+    <RequiredTest id="ERP-CON-04">Different entities must not be serialized by the current global ПриемНоменклатуры lock after the new per-message/per-entity locking algorithm is introduced.</RequiredTest>
+  </Concurrency>
+  <PlatformGate>
+    <Status>BLOCKED_ON_CONFIGURATOR_EXECUTION</Status>
+    <Required>Open an isolated copy with Configurator 8.3.27.1859, import the metadata-only candidates, validate, save, export the extension and compare the regenerated XML. Record the Configurator build and import/export result.</Required>
+    <Restrictions>No production infobase, running RabbitMQ, or live extension changes are part of these tests.</Restrictions>
+  </PlatformGate>
+</ERPPreMetadataVerification>
