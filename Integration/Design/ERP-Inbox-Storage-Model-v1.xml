@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StorageModel system="ERP" version="1" status="proposed" platformCompatibility="8.3.27">
+  <Purpose>Точная проектная модель Inbox и контроля версий входящих сущностей в штатной XML-конфигурации 1С. Не является экспортом метаданных конфигуратора.</Purpose>
+  <DesignPrinciples>
+    <Item>Inbox регистрирует успешно зафиксированные результаты обработки, а не просто факт получения байтов из RabbitMQ.</Item>
+    <Item>MessageId определяет идентичность доставки; PayloadHash обнаруживает повтор с изменённым содержимым.</Item>
+    <Item>Бизнес-изменение, запись Inbox и обновление версии сущности фиксируются в одной транзакции.</Item>
+    <Item>ACK отправляется только после успешного commit этой транзакции.</Item>
+    <Item>Транспортные и временные ошибки не оставляют успешной записи Inbox; исходное сообщение может быть доставлено повторно.</Item>
+    <Item>Все временные значения в контракте нормализуются к UTC; суффикс Utc означает договорённую интерпретацию значения ДатаВремя 1С без хранения часового пояса.</Item>
+  </DesignPrinciples>
+  <Register name="ЕРП_InboxИнтеграции" metadataType="InformationRegister" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed" dataHistory="DontUse">
+    <Key>
+      <Dimension name="MessageId" type="String" length="36" allowedLength="Variable" required="true" unique="true">
+        <Rule>Канонический UUID lowercase с дефисами. Единственное измерение регистра; конкурентная проверка и запись защищаются управляемой блокировкой по MessageId в транзакции.</Rule>
+      </Dimension>
+    </Key>
+    <Fields>
+      <Field name="PayloadHash" kind="Resource" type="String" length="64" allowedLength="Variable" required="true" algorithm="SHA-256" meaning="SHA-256 lowercase hex от UTF-8 байтов канонического JSON всего Envelope."/>
+      <Field name="SourceSystemInstance" kind="Resource" type="String" length="128" allowedLength="Variable" required="true"/>
+      <Field name="EntityId" kind="Resource" type="String" length="36" allowedLength="Variable" required="true"/>
+      <Field name="SourceObjectId" kind="Resource" type="String" length="256" allowedLength="Variable" required="true"/>
+      <Field name="EntityType" kind="Resource" type="String" length="128" allowedLength="Variable" required="true"/>
+      <Field name="EventType" kind="Resource" type="String" length="128" allowedLength="Variable" required="true"/>
+      <Field name="EntityVersion" kind="Resource" type="Number" digits="15" fractionDigits="0" allowedSign="Nonnegative" required="true" minimum="1"/>
+      <Field name="SchemaVersion" kind="Resource" type="Number" digits="5" fractionDigits="0" allowedSign="Nonnegative" required="true" minimum="1"/>
+      <Field name="EventTimestampUtc" kind="Resource" type="DateTime" dateFractions="DateTime" required="true"/>
+      <Field name="CorrelationId" kind="Resource" type="String" length="36" allowedLength="Variable" required="false" emptyMeansAbsent="true"/>
+      <Field name="CausationId" kind="Resource" type="String" length="36" allowedLength="Variable" required="false" emptyMeansAbsent="true"/>
+      <Field name="EnvelopeJson" kind="Resource" type="String" length="0" allowedLength="Variable" required="true" format="UTF-8 JSON text" meaning="Исходный полный Envelope для аудита и повторной диагностики."/>
+      <Field name="ProcessingState" kind="Resource" type="String" length="20" allowedLength="Variable" required="true" values="Processed;IgnoredStale"/>
+      <Field name="ReceivedAtUtc" kind="Resource" type="DateTime" dateFractions="DateTime" required="true"/>
+      <Field name="ProcessedAtUtc" kind="Resource" type="DateTime" dateFractions="DateTime" required="true"/>
+      <Field name="ProcessingResult" kind="Resource" type="String" length="0" allowedLength="Variable" required="false"/>
+    </Fields>
+  </Register>
+  <Register name="ЕРП_СостоянияИнтеграции" metadataType="InformationRegister" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed" dataHistory="DontUse">
+    <Purpose>Последняя успешно применённая версия каждой корпоративной сущности; не заменяет Inbox и не содержит историю всех сообщений.</Purpose>
+    <Key>
+      <Dimension name="EntityType" type="String" length="128" allowedLength="Variable" required="true"/>
+      <Dimension name="EntityId" type="String" length="36" allowedLength="Variable" required="true"/>
+    </Key>
+    <Fields>
+      <Field name="LastAppliedEntityVersion" kind="Resource" type="Number" digits="15" fractionDigits="0" allowedSign="Nonnegative" required="true"/>
+      <Field name="LastPayloadHash" kind="Resource" type="String" length="64" allowedLength="Variable" required="true"/>
+      <Field name="LastMessageId" kind="Resource" type="String" length="36" allowedLength="Variable" required="true"/>
+      <Field name="LastAppliedAtUtc" kind="Resource" type="DateTime" dateFractions="DateTime" required="true"/>
+    </Fields>
+    <Locking>Перед сравнением и изменением версии блокировать ключ EntityType + EntityId в управляемой транзакции; бизнес-объект, Inbox и это состояние фиксировать совместно.</Locking>
+  </Register>
+  <ProcessingAlgorithm>
+    <Step order="1">Разобрать JSON, проверить обязательные поля, формат UUID, поддерживаемые SchemaVersion и EventType; вычислить PayloadHash от канонического JSON всего Envelope.</Step>
+    <Step order="2">Начать транзакцию и установить управляемую блокировку по MessageId; прочитать ЕРП_InboxИнтеграции.</Step>
+    <Step order="3">Если MessageId уже существует и PayloadHash совпадает — бизнес-операцию повторно не выполнять; завершить транзакцию без изменений и ACK исходную доставку.</Step>
+    <Step order="4">Если MessageId существует, но PayloadHash отличается — не менять существующую Inbox-запись и не применять событие; зарегистрировать конфликт отдельным механизмом карантина/ошибок и не подтверждать как успешное.</Step>
+    <Step order="5">Установить блокировку по EntityType + EntityId; прочитать ЕРП_СостоянияИнтеграции.</Step>
+    <Step order="6">Если входящая EntityVersion меньше LastAppliedEntityVersion — не менять бизнес-объект; записать Inbox со статусом IgnoredStale и зафиксировать транзакцию.</Step>
+    <Step order="7">Если EntityVersion равна LastAppliedEntityVersion и hash совпадает — не повторять бизнес-операцию; записать Inbox как IgnoredStale/семантический повтор и зафиксировать транзакцию.</Step>
+    <Step order="8">Если EntityVersion равна LastAppliedEntityVersion, но hash отличается — конфликт версии; не применять событие, откатить транзакцию и направить сообщение в карантин/ошибочную обработку.</Step>
+    <Step order="9">Если EntityVersion больше последней применённой (или запись состояния отсутствует) — выполнить бизнес-обработку, записать Inbox как Processed и обновить ЕРП_СостоянияИнтеграции в той же транзакции.</Step>
+    <Step order="10">После commit отправить ACK RabbitMQ. При ошибке до commit выполнить rollback и не ACK; повторная доставка безопасна.</Step>
+  </ProcessingAlgorithm>
+  <ConflictHandling>
+    <Rule>Конфликт MessageId с разным hash не должен перезаписывать исходную Inbox-запись.</Rule>
+    <Rule>Конфликт EntityVersion с разным hash не должен менять бизнес-объект или последнее состояние версии.</Rule>
+    <Rule>Для устойчивого аудита конфликтов требуется отдельный регистр карантина с собственным ConflictId и полями MessageId, ExistingHash, IncomingHash, EntityType, EntityId, EntityVersion, DetectedAtUtc, Reason и EnvelopeJson. Его окончательное имя и политика хранения утверждаются вместе с общей DLQ/error-queue политикой.</Rule>
+    <Rule>Постоянные бизнес-ошибки нельзя записывать как успешно обработанные Inbox. Их фиксация и ACK выполняются только после надёжного сохранения в согласованном карантине/DLQ.</Rule>
+  </ConflictHandling>
+  <1CTypeMapping>
+    <Rule>UUID хранить как String(36), lowercase, с дефисами; не использовать ссылочный тип 1С для корпоративного EntityId.</Rule>
+    <Rule>PayloadHash — String(64), lowercase hexadecimal SHA-256.</Rule>
+    <Rule>EntityVersion — Number(15,0), SchemaVersion — Number(5,0); значения только положительные.</Rule>
+    <Rule>EnvelopeJson и ProcessingResult — String(0), AllowedLength=Variable.</Rule>
+    <Rule>ProcessingState хранить как String(20), а допустимые значения проверять кодом; отдельное перечисление на первом этапе не вводить, чтобы не плодить независимые metadata objects и упростить совместимость.</Rule>
+    <Rule>SourceSystemInstance, EntityType, EventType, SourceObjectId: проектные максимумы 128/128/128/256 символов; проверить по реальным идентификаторам и платформенным ограничениям до создания metadata XML.</Rule>
+    <Rule>Пустая строка означает отсутствие необязательных CorrelationId/CausationId; в JSON такие поля опускаются.</Rule>
+  </1CTypeMapping>
+  <AcceptanceGates>
+    <Gate id="G1">Конфигуратор целевой ERP-платформы 8.3.27 принимает тестовые регистры и квалификаторы.</Gate>
+    <Gate id="G2">Параллельная доставка одинакового MessageId не приводит к повторному бизнес-действию.</Gate>
+    <Gate id="G3">Одинаковый MessageId с разным hash выявляется как конфликт и не меняет исходную Inbox-запись.</Gate>
+    <Gate id="G4">Устаревшая EntityVersion не перезаписывает более новое состояние; равная версия с отличающимся hash блокируется как конфликт.</Gate>
+    <Gate id="G5">Бизнес-операция, Inbox и ЕРП_СостоянияИнтеграции атомарны; ACK отправляется после commit.</Gate>
+    <Gate id="G6">Проверены технические зависимости ERP при физическом удалении объекта; бизнес-правило автоматического удаления из PDM сохраняется.</Gate>
+  </AcceptanceGates>
+  <NotInScope>Этот документ не создаёт реальные метаданные конфигуратора, BSL-модули, регламентные задания и не меняет рабочие системы.</NotInScope>
+</StorageModel>
