@@ -6,6 +6,7 @@
     <Item>Для каждого поддерживаемого EntityType определены SchemaVersion, EventType, payload validator и бизнес-применитель.</Item>
     <Item>Бизнес-применитель выполняет только транзакционные операции в той же информационной базе; внешние побочные эффекты запрещены внутри транзакции.</Item>
     <Item>Один и тот же алгоритм каноникализации Envelope и SHA-256 используется источником и ERP.</Item>
+    <Item>EntityVersion назначается мастер-системой сущности: PDM для принадлежащих PDM сущностей, ERP для принадлежащих ERP сущностей. EOR не назначает версии вместо мастер-системы.</Item>
     <Item>Для направления PDM → ERP Payload является полным снимком состояния сущности на указанной EntityVersion; частичные payload и неявное удаление полей запрещены.</Item>
   </Preconditions>
   <InputContract>
@@ -93,7 +94,8 @@
   <UnresolvedDecisions>
     <Decision id="D1" blocking="no" status="resolved">Для PDM → ERP Payload является полным снимком сущности. Разрыв EntityVersion допускается; более высокая версия заменяет состояние целиком, более низкая версия классифицируется как StaleSnapshot.</Decision>
     <Decision id="D1a" blocking="yes">Подтвердить, что полный снимок включает все интегрируемые атрибуты и явные значения/маркеры для очистки полей; отсутствие свойства не трактуется как команда оставить старое значение.</Decision>
-    <Decision id="D2" blocking="yes">Источник и правило назначения EntityVersion, включая удаление, восстановление и повторное создание сущности. Версия должна монотонно возрастать в пределах стабильной идентичности EntityType + EntityId.</Decision>
+    <Decision id="D2" blocking="no" status="resolved">EntityVersion назначает мастер-система соответствующей сущности. Для сущностей PDM мастер-система PDM; для собственных сущностей ERP мастер-система ERP. Мастер-система обеспечивает монотонное увеличение версии интегрируемого состояния в пределах стабильной идентичности EntityType + EntityId. ERP не назначает версии сущностям PDM.</Decision>
+    <Decision id="D2a" blocking="yes">Уточнить технические правила монотонности EntityVersion, атомарность изменения версии с Outbox у владельца сущности, а также поведение tombstone, восстановления и повторного создания.</Decision>
     <Decision id="D3" blocking="yes">Точная спецификация canonical JSON и тест-векторы SHA-256 между PDM и ERP.</Decision>
     <Decision id="D4" blocking="yes">Окончательный словарь ProcessingState и постоянные/временные ошибки.</Decision>
     <Decision id="D5" blocking="yes">Quarantine/DLQ, retry policy и ACK для постоянных ошибок и конфликтов.</Decision>
