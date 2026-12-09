@@ -17,10 +17,10 @@
     </Key>
     <Fields>
       <Field name="PayloadHash" kind="Resource" type="String" length="64" allowedLength="Variable" required="true" algorithm="SHA-256" meaning="SHA-256 lowercase hex от UTF-8 байтов канонического JSON всего Envelope."/>
-      <Field name="SourceSystemInstance" kind="Resource" type="String" length="128" allowedLength="Variable" required="true"/>
+      <Field name="SourceSystemInstance" kind="Resource" type="String" length="50" allowedLength="Variable" required="true"/>
       <Field name="EntityId" kind="Resource" type="String" length="36" allowedLength="Variable" required="true"/>
-      <Field name="SourceObjectId" kind="Resource" type="String" length="256" allowedLength="Variable" required="true"/>
-      <Field name="EntityType" kind="Resource" type="String" length="128" allowedLength="Variable" required="true"/>
+      <Field name="SourceObjectId" kind="Resource" type="String" length="150" allowedLength="Variable" required="true"/>
+      <Field name="EntityType" kind="Resource" type="String" length="50" allowedLength="Variable" required="true"/>
       <Field name="EventType" kind="Resource" type="String" length="128" allowedLength="Variable" required="true"/>
       <Field name="EntityVersion" kind="Resource" type="Number" digits="15" fractionDigits="0" allowedSign="Nonnegative" required="true" minimum="1"/>
       <Field name="SchemaVersion" kind="Resource" type="Number" digits="5" fractionDigits="0" allowedSign="Nonnegative" required="true" minimum="1"/>
@@ -37,7 +37,7 @@
   <Register name="ЕРП_СостоянияИнтеграции" metadataType="InformationRegister" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed" dataHistory="DontUse">
     <Purpose>Последняя успешно применённая версия каждой корпоративной сущности; не заменяет Inbox и не содержит историю всех сообщений.</Purpose>
     <Key>
-      <Dimension name="EntityType" type="String" length="128" allowedLength="Variable" required="true"/>
+      <Dimension name="EntityType" type="String" length="50" allowedLength="Variable" required="true"/>
       <Dimension name="EntityId" type="String" length="36" allowedLength="Variable" required="true"/>
     </Key>
     <Fields>
@@ -72,7 +72,7 @@
     <Rule>EntityVersion — Number(15,0), SchemaVersion — Number(5,0); значения только положительные.</Rule>
     <Rule>EnvelopeJson и ProcessingResult — String(0), AllowedLength=Variable.</Rule>
     <Rule>ProcessingState хранить как String(20), а допустимые значения проверять кодом; отдельное перечисление на первом этапе не вводить, чтобы не плодить независимые metadata objects и упростить совместимость.</Rule>
-    <Rule>SourceSystemInstance, EntityType, EventType, SourceObjectId: проектные максимумы 128/128/128/256 символов; проверить по реальным идентификаторам и платформенным ограничениям до создания metadata XML.</Rule>
+    <Rule>SourceSystemInstance и EntityType ограничены 50 символами по кодам ЭкземпляраСистемы и ТипаСущности в EOR; SourceObjectId ограничен 150 символами по ЛокальныеОбъекты. EventType остаётся отдельным строковым кодом с лимитом 128 до утверждения каталога событий.</Rule>
     <Rule>Пустая строка означает отсутствие необязательных CorrelationId/CausationId; в JSON такие поля опускаются.</Rule>
   </1CTypeMapping>
   <AcceptanceGates>
