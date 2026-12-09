@@ -2,26 +2,26 @@
 <ConfigDumpInfo xmlns="http://v8.1c.ru/8.3/xcf/dumpinfo" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" format="Hierarchical" version="2.20">
 	<ConfigVersions>
 		<Metadata name="Catalog.Сотрудники" id="f0f279e2-4416-4234-9bbf-3c3ac3b263ca" configVersion="693d52b81d441f02105011ce1a877d76f58f58b4"/>
-		<Metadata name="CommonModule.ЕРП_ВалидацияКонтракта" id="7a4accc9-ddcb-495a-bcd4-9fdc05d32d91" configVersion="bafaee04dbd04e76f22e3581fd8cf08c5e42f8c2"/>
-		<Metadata name="CommonModule.ЕРП_ВалидацияКонтракта.Module" id="7a4accc9-ddcb-495a-bcd4-9fdc05d32d91.0" configVersion="281b7050db4f6422e8587eadec90054e6719328c"/>
+		<Metadata name="CommonModule.ЕРП_ВалидацияКонтракта" id="7a4accc9-ddcb-495a-bcd4-9fdc05d32d91" configVersion="36f381d67f663aed964d85f956a882a83d2654e0"/>
+		<Metadata name="CommonModule.ЕРП_ВалидацияКонтракта.Module" id="7a4accc9-ddcb-495a-bcd4-9fdc05d32d91.0" configVersion="b18c8a9e6f3d893633d79b7f9e22ae043c0f3b1d"/>
 		<Metadata name="CommonModule.ЕРП_ЖурналИнтеграции" id="585a0746-cd7e-4d49-a239-1c27fa8aa597" configVersion="758896ff16221dccbf7700a335f8d2fc0d3b3550"/>
-		<Metadata name="CommonModule.ЕРП_ЖурналИнтеграции.Module" id="585a0746-cd7e-4d49-a239-1c27fa8aa597.0" configVersion="04a22bd5f7e2e660e35f49ae0ad1a871be3ed42a"/>
+		<Metadata name="CommonModule.ЕРП_ЖурналИнтеграции.Module" id="585a0746-cd7e-4d49-a239-1c27fa8aa597.0" configVersion="0cd048a219d593c729ecfa954956a402145f6c44"/>
 		<Metadata name="CommonModule.ЕРП_ИнтеграцияRabbitMQ" id="e5508c15-56bb-4b89-a937-836638a34d69" configVersion="9f67418e151c4d3137d0622b0e119fa3d77fe1db"/>
-		<Metadata name="CommonModule.ЕРП_ИнтеграцияRabbitMQ.Module" id="e5508c15-56bb-4b89-a937-836638a34d69.0" configVersion="139cb0a3539ec07aea2bc8e3cede2535bc4c6778"/>
+		<Metadata name="CommonModule.ЕРП_ИнтеграцияRabbitMQ.Module" id="e5508c15-56bb-4b89-a937-836638a34d69.0" configVersion="d2ab69815df3d58948e921bb004a01ec598e5c0e"/>
 		<Metadata name="CommonModule.ЕРП_МониторингИнтеграцииPDM" id="a4c35c52-8e1d-4f3b-a9ac-37c8e40c10a1" configVersion="878fdf6747915b30c5730b9d38729cf9ef272968"/>
-		<Metadata name="CommonModule.ЕРП_МониторингИнтеграцииPDM.Module" id="a4c35c52-8e1d-4f3b-a9ac-37c8e40c10a1.0" configVersion="47099d46eba9b3215b7f649a113fa479590eba7f"/>
+		<Metadata name="CommonModule.ЕРП_МониторингИнтеграцииPDM.Module" id="a4c35c52-8e1d-4f3b-a9ac-37c8e40c10a1.0" configVersion="8866eeafa29bf04820af699e2fae0dad23119f13"/>
 		<Metadata name="CommonModule.ЕРП_ПриемИнтеграции" id="e931dfa9-f801-47a4-a4d8-ba55ec237bd1" configVersion="ea0c62e8e47a541142ed9b2ee6f92a80c39c3775"/>
-		<Metadata name="CommonModule.ЕРП_ПриемИнтеграции.Module" id="e931dfa9-f801-47a4-a4d8-ba55ec237bd1.0" configVersion="14b93f9cf6a4ca13dc6c712edb33fc9a1f97c6d7"/>
+		<Metadata name="CommonModule.ЕРП_ПриемИнтеграции.Module" id="e931dfa9-f801-47a4-a4d8-ba55ec237bd1.0" configVersion="612aacf9a57fb8f034af7bfe3d35b736974def47"/>
 		<Metadata name="CommonModule.ЕРП_СопоставлениеНоменклатуры" id="aba4432c-d1d6-4b22-bd8b-6ae0ad06d731" configVersion="6da7bf2d7d509022afb81b30b66ebd7c3534ac80"/>
-		<Metadata name="CommonModule.ЕРП_СопоставлениеНоменклатуры.Module" id="aba4432c-d1d6-4b22-bd8b-6ae0ad06d731.0" configVersion="82ef7edc56a6ffc626176294006a836937be8d20"/>
+		<Metadata name="CommonModule.ЕРП_СопоставлениеНоменклатуры.Module" id="aba4432c-d1d6-4b22-bd8b-6ae0ad06d731.0" configVersion="94b339880057e49a65700828ce468a2bce5628ca"/>
 		<Metadata name="CommonPicture.Интеграция_ОбщаяКартинка1" id="bbec39fb-0fa3-4c4b-b30e-8bf55309ebc8" configVersion="85ffb4ce6817716384935d31b242d86ed5738cbe"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff" configVersion="86f90ab261f7030fc309928d0e27dd3b0e2b4ece"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ.Template" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff.0" configVersion="8d853025b907248c6bbb3ed80705f326cfe26eb5"/>
-		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="7b9c1941a6a10424f94da19e2d7bd22e06c4dcf9"/>
+		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="aec380575872c2b739e82d1c4358892e8cc1e01d"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc" configVersion="7326a456a968cce1100e761e5e16ad224d0d4eb5"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма" id="12c629bf-618a-4b25-b8c2-257f5372503b" configVersion="663e0ba2004d0dfb23c66b241fc605a8e169f9f3"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма.Form" id="12c629bf-618a-4b25-b8c2-257f5372503b.0" configVersion="e7b7b0d5dfd67725d861e342b50831ddbd84b5b0"/>
-		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.ObjectModule" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc.0" configVersion="075225142da67eb6d3de091743e01ed4b6074359"/>
+		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.ObjectModule" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc.0" configVersion="d722afa41db39914f3e3a6dcf181bade8837fc1f"/>
 		<Metadata name="InformationRegister.ЕРП_БлокировкаПриемаRabbitMQ" id="c4f966e8-8ebc-4e20-af95-bdfd5d4704ab" configVersion="22644d35ab9853a3e2b04bdc85c5b3b493227342">
 			<Metadata name="InformationRegister.ЕРП_БлокировкаПриемаRabbitMQ.Dimension.Ключ" id="869cfd1b-1acf-4180-838e-2251d1bd17d0"/>
 		</Metadata>
