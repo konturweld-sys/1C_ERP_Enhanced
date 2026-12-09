@@ -8,6 +8,12 @@
     <Finding>Принята только структура метаданных. Импорт в изолированную тестовую базу, UpdateDBCfg, round-trip и транзакционные испытания ещё не выполнены.</Finding>
     <Finding>RabbitMQ, очереди, службы и рабочие базы не изменялись.</Finding>
   </CurrentState>
+  <ArchitectureResponsibilities>
+    <Rule>EntityVersion назначает мастер-система конкретной сущности: PDM — для сущностей, принадлежащих PDM; ERP — для собственных сущностей ERP.</Rule>
+    <Rule>ERP не назначает и не перенумеровывает EntityVersion для сущностей PDM; Inbox принимает версию, сформированную владельцем сущности.</Rule>
+    <Rule>EOR (Enterprise Object Registry) отвечает за реестр идентичности, связей, версий и истории сущностей в пределах своей архитектурной роли. EOR не является транспортом, не заменяет RabbitMQ и не становится обязательным посредником для каждой доставки.</Rule>
+    <Rule>Реестр версий EOR не подменяет авторитетную последовательность версий мастер-системы. Следует сохранять происхождение версии и связь с мастер-системой.</Rule>
+  </ArchitectureResponsibilities>
   <Target>
     <Inbox name="ЕРП_InboxИнтеграции" periodicity="Nonperiodical" writeMode="Independent" dataLockControlMode="Managed" dataHistory="DontUse">
       <Key>
@@ -67,7 +73,7 @@
   </Target>
   <OpenDecisions>
     <Item>Подтвердить полноту Snapshot-контракта: все интегрируемые атрибуты должны присутствовать либо иметь явное представление очистки; отдельно определить tombstone, физическое удаление и восстановление.</Item>
-    <Item>Кто назначает EntityVersion, как гарантируется монотонность и как обрабатываются удаление/восстановление сущности.</Item>
+    <Item>Технические гарантии монотонности EntityVersion на стороне мастер-системы; атомарность изменения версии с Outbox; правила tombstone, восстановления и повторного создания. Владелец версии уже определён: PDM для PDM-сущностей, ERP для ERP-сущностей.</Item>
     <Item>Финальные EventType и payload-схемы для create, update, lifecycle change, decommission и physical delete.</Item>
     <Item>Точный алгоритм canonical JSON: порядок свойств, числа, даты UTC, Unicode, escaping, null и пробелы; эталонные тест-векторы SHA-256.</Item>
     <Item>Политика постоянных ошибок, конфликтов, quarantine/DLQ, повторов и ACK. Регистр карантина не входит в текущий этап.</Item>
