@@ -54,7 +54,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.Интеграция_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.00.3</Version>
+			<Version>1.00.4</Version>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
 			<BriefInformation/>
 			<DetailedInformation/>
@@ -89,6 +89,7 @@
 			<ScheduledJob>ЕРП_ОбменС_EOR</ScheduledJob>
 			<InformationRegister>ЕРП_СоответствиеОбъектов</InformationRegister>
 			<InformationRegister>ЕРП_OutboxИнтеграции</InformationRegister>
+		<InformationRegister>ЕРП_СоответствиеГруппНоменклатуры</InformationRegister>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>
