@@ -83,6 +83,12 @@
 			<InformationRegister>ЕРП_ПовторыСозданияНоменклатуры</InformationRegister>
 			<InformationRegister>ЕРП_InboxИнтеграции</InformationRegister>
 			<InformationRegister>ЕРП_СостоянияИнтеграции</InformationRegister>
+
+			<Enum>ЕРП_СтатусыРегистрацииВ_EOR</Enum>
+			<Enum>ЕРП_СтатусыДоставкиOutbox</Enum>
+			<ScheduledJob>ЕРП_ОбменС_EOR</ScheduledJob>
+			<InformationRegister>ЕРП_СоответствиеОбъектов</InformationRegister>
+			<InformationRegister>ЕРП_OutboxИнтеграции</InformationRegister>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>
