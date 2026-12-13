@@ -930,7 +930,8 @@
 
 Функция ЕРП_НайтиСоответствиеПоSourceObjectId(
     SourceSystemInstance,
-    SourceObjectId)
+    SourceObjectId,
+    EntityId)
 
     Запрос = Новый Запрос;
     Запрос.Текст =
@@ -940,10 +941,12 @@
         |   РегистрСведений.ЕРП_СоответствиеОбъектов КАК Соответствия
         |ГДЕ
         |   Соответствия.SourceSystemInstance = &SourceSystemInstance
-        |   И Соответствия.SourceObjectIdPDM = &SourceObjectId";
+        |   И Соответствия.SourceObjectIdPDM = &SourceObjectId
+        |   И Соответствия.EntityId <> &EntityId";
 
     Запрос.УстановитьПараметр("SourceSystemInstance", SourceSystemInstance);
     Запрос.УстановитьПараметр("SourceObjectId", SourceObjectId);
+    Запрос.УстановитьПараметр("EntityId", EntityId);
 
     Выборка = Запрос.Выполнить().Выбрать();
     Если Выборка.Следующий() Тогда
@@ -1131,7 +1134,8 @@
 
         EntityIdПоSource = ЕРП_НайтиСоответствиеПоSourceObjectId(
             SourceSystemInstance,
-            SourceObjectId
+            SourceObjectId,
+            EntityId
         );
 
         Если ЗначениеЗаполнено(EntityIdПоSource)
