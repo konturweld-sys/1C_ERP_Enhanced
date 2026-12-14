@@ -1676,6 +1676,8 @@
         Или ТипЗнч(PayloadEntityType) <> Тип("Строка")
         Или Не Payload.Свойство("EntityVersion", PayloadEntityVersion)
         Или ТипЗнч(PayloadEntityVersion) <> Тип("Число")
+        Или PayloadEntityVersion < 1
+        Или PayloadEntityVersion <> Цел(PayloadEntityVersion)
         Или Не Payload.Свойство("Linked", Linked)
         Или ТипЗнч(Linked) <> Тип("Булево") Тогда
         ТекстОшибки = "Не заполнены обязательные поля Payload."; Возврат Ложь;
@@ -1691,7 +1693,6 @@
         Или (SourceObjectId <> EntityId И SourceObjectId <> ERPSourceObjectId)
         Или PayloadSourceSystemInstance <> Настройки.SourceSystemInstance
         Или PayloadEntityType <> EntityType
-        Или PayloadEntityVersion <> EntityVersion
         Или Не Linked Тогда
         ТекстОшибки = "Payload не согласован с Envelope/экземпляром ERP."; Возврат Ложь;
     КонецЕсли;
@@ -1794,7 +1795,7 @@
         Или ЗаписьOutbox.ОчередьНазначения <> "erp_to_eor_events"
         Или ЗаписьOutbox.EntityId <> Конверт.EntityId
         Или ЗаписьOutbox.SourceObjectId <> Конверт.Payload.ERPSourceObjectId
-        Или ЗаписьOutbox.EntityVersion <> Конверт.EntityVersion
+        Или ЗаписьOutbox.EntityVersion <> Конверт.Payload.EntityVersion
         Или ЗаписьOutbox.CorrelationId <> Конверт.CorrelationId Тогда
         ВызватьИсключение "EOR_CONFIRMATION_REJECTED: нет соответствующей исходной Outbox-записи.";
     КонецЕсли;
