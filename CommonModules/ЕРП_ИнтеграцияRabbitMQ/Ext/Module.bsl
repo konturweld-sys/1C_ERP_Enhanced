@@ -236,6 +236,11 @@
             "Для Publisher Confirm обязательны брокер, routing key, тело и MessageId.";
     КонецЕсли;
 
+    Если Exchange <> "" Или RoutingKey <> "erp_to_eor_events" Тогда
+        ВызватьИсключение
+            "Publisher Confirm разрешён только для erp_to_eor_events через default exchange.";
+    КонецЕсли;
+
     Брокер.MessageId = MessageId;
     Брокер.CorrelationId = CorrelationId;
 
