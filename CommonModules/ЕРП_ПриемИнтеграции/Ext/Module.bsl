@@ -1671,6 +1671,7 @@
         Или ТипЗнч(PayloadSourceSystemInstance) <> Тип("Строка")
         Или Не Payload.Свойство("ERPSourceObjectId", ERPSourceObjectId)
         Или ТипЗнч(ERPSourceObjectId) <> Тип("Строка")
+        Или Не ЕРП_ВалидацияКонтракта.ЕРП_ЭтоВалидныйUUID(ERPSourceObjectId)
         Или Не Payload.Свойство("EntityType", PayloadEntityType)
         Или ТипЗнч(PayloadEntityType) <> Тип("Строка")
         Или Не Payload.Свойство("EntityVersion", PayloadEntityVersion)
@@ -1684,7 +1685,10 @@
     Если PayloadCausationId <> RequestMessageId
         Или CausationId <> RequestMessageId
         Или PayloadEntityId <> EntityId
-        Или ERPSourceObjectId <> SourceObjectId
+        // EOR текущей версии ставит в Envelope.SourceObjectId EntityId,
+        // если Payload не содержит отдельного свойства SourceObjectId.
+        // Контрактный пример допускает и ERPSourceObjectId на верхнем уровне.
+        Или (SourceObjectId <> EntityId И SourceObjectId <> ERPSourceObjectId)
         Или PayloadSourceSystemInstance <> Настройки.SourceSystemInstance
         Или PayloadEntityType <> EntityType
         Или PayloadEntityVersion <> EntityVersion
@@ -1789,7 +1793,7 @@
         Или ЗаписьOutbox.EventType <> "ERPSourceObjectRegistrationRequested"
         Или ЗаписьOutbox.ОчередьНазначения <> "erp_to_eor_events"
         Или ЗаписьOutbox.EntityId <> Конверт.EntityId
-        Или ЗаписьOutbox.SourceObjectId <> Конверт.SourceObjectId
+        Или ЗаписьOutbox.SourceObjectId <> Конверт.Payload.ERPSourceObjectId
         Или ЗаписьOutbox.EntityVersion <> Конверт.EntityVersion
         Или ЗаписьOutbox.CorrelationId <> Конверт.CorrelationId Тогда
         ВызватьИсключение "EOR_CONFIRMATION_REJECTED: нет соответствующей исходной Outbox-записи.";
@@ -1803,7 +1807,7 @@
         ВызватьИсключение "EOR_CONFIRMATION_REJECTED: не найдено соответствие ERP.";
     КонецЕсли;
     Если Строка(ЗаписьСоответствия.ЛокальныйОбъект.УникальныйИдентификатор())
-        <> Конверт.SourceObjectId Тогда
+        <> Конверт.Payload.ERPSourceObjectId Тогда
         ВызватьИсключение "EOR_CONFIRMATION_REJECTED: локальный GUID ERP не совпадает.";
     КонецЕсли;
     Если ЗаписьСоответствия.СтатусРегистрацииВ_EOR
