@@ -3,26 +3,36 @@
 	<ConfigVersions>
 		<Metadata name="Catalog.Сотрудники" id="f0f279e2-4416-4234-9bbf-3c3ac3b263ca" configVersion="693d52b81d441f02105011ce1a877d76f58f58b4"/>
 		<Metadata name="CommonModule.ЕРП_ВалидацияКонтракта" id="7a4accc9-ddcb-495a-bcd4-9fdc05d32d91" configVersion="36f381d67f663aed964d85f956a882a83d2654e0"/>
-		<Metadata name="CommonModule.ЕРП_ВалидацияКонтракта.Module" id="7a4accc9-ddcb-495a-bcd4-9fdc05d32d91.0" configVersion="b18c8a9e6f3d893633d79b7f9e22ae043c0f3b1d"/>
+		<Metadata name="CommonModule.ЕРП_ВалидацияКонтракта.Module" id="7a4accc9-ddcb-495a-bcd4-9fdc05d32d91.0" configVersion="3a3fd79b5e1b5a99cc83f908f0d26bd2f2e35e94"/>
 		<Metadata name="CommonModule.ЕРП_ЖурналИнтеграции" id="585a0746-cd7e-4d49-a239-1c27fa8aa597" configVersion="758896ff16221dccbf7700a335f8d2fc0d3b3550"/>
-		<Metadata name="CommonModule.ЕРП_ЖурналИнтеграции.Module" id="585a0746-cd7e-4d49-a239-1c27fa8aa597.0" configVersion="0cd048a219d593c729ecfa954956a402145f6c44"/>
+		<Metadata name="CommonModule.ЕРП_ЖурналИнтеграции.Module" id="585a0746-cd7e-4d49-a239-1c27fa8aa597.0" configVersion="380176ff3122be89151ce937f08f4de5a0b2754e"/>
 		<Metadata name="CommonModule.ЕРП_ИнтеграцияRabbitMQ" id="e5508c15-56bb-4b89-a937-836638a34d69" configVersion="9f67418e151c4d3137d0622b0e119fa3d77fe1db"/>
-		<Metadata name="CommonModule.ЕРП_ИнтеграцияRabbitMQ.Module" id="e5508c15-56bb-4b89-a937-836638a34d69.0" configVersion="d2ab69815df3d58948e921bb004a01ec598e5c0e"/>
+		<Metadata name="CommonModule.ЕРП_ИнтеграцияRabbitMQ.Module" id="e5508c15-56bb-4b89-a937-836638a34d69.0" configVersion="187d80f6818a243c2a7f7243a8cdfdc2dd6491c5"/>
 		<Metadata name="CommonModule.ЕРП_МониторингИнтеграцииPDM" id="a4c35c52-8e1d-4f3b-a9ac-37c8e40c10a1" configVersion="878fdf6747915b30c5730b9d38729cf9ef272968"/>
-		<Metadata name="CommonModule.ЕРП_МониторингИнтеграцииPDM.Module" id="a4c35c52-8e1d-4f3b-a9ac-37c8e40c10a1.0" configVersion="8866eeafa29bf04820af699e2fae0dad23119f13"/>
+		<Metadata name="CommonModule.ЕРП_МониторингИнтеграцииPDM.Module" id="a4c35c52-8e1d-4f3b-a9ac-37c8e40c10a1.0" configVersion="85f6e2a0ff836b9016d02a406b7210f538c528e2"/>
 		<Metadata name="CommonModule.ЕРП_ПриемИнтеграции" id="e931dfa9-f801-47a4-a4d8-ba55ec237bd1" configVersion="ea0c62e8e47a541142ed9b2ee6f92a80c39c3775"/>
-		<Metadata name="CommonModule.ЕРП_ПриемИнтеграции.Module" id="e931dfa9-f801-47a4-a4d8-ba55ec237bd1.0" configVersion="d013dabbf7d5f3bf874dedf47924cbe7e94b41d2"/>
+		<Metadata name="CommonModule.ЕРП_ПриемИнтеграции.Module" id="e931dfa9-f801-47a4-a4d8-ba55ec237bd1.0" configVersion="bfa9f3dace9ec3a14acd68cc7ac07970cf92da07"/>
 		<Metadata name="CommonModule.ЕРП_СопоставлениеНоменклатуры" id="aba4432c-d1d6-4b22-bd8b-6ae0ad06d731" configVersion="6da7bf2d7d509022afb81b30b66ebd7c3534ac80"/>
-		<Metadata name="CommonModule.ЕРП_СопоставлениеНоменклатуры.Module" id="aba4432c-d1d6-4b22-bd8b-6ae0ad06d731.0" configVersion="94b339880057e49a65700828ce468a2bce5628ca"/>
+		<Metadata name="CommonModule.ЕРП_СопоставлениеНоменклатуры.Module" id="aba4432c-d1d6-4b22-bd8b-6ae0ad06d731.0" configVersion="22a685e896244ad42dd5b718f982a5968a44c970"/>
 		<Metadata name="CommonPicture.Интеграция_ОбщаяКартинка1" id="bbec39fb-0fa3-4c4b-b30e-8bf55309ebc8" configVersion="85ffb4ce6817716384935d31b242d86ed5738cbe"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff" configVersion="86f90ab261f7030fc309928d0e27dd3b0e2b4ece"/>
 		<Metadata name="CommonTemplate.PinkRabbitMQ.Template" id="6e4529c5-8d58-4f01-9df5-82f34d0ed3ff.0" configVersion="8d853025b907248c6bbb3ed80705f326cfe26eb5"/>
-		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="0c3567e66ae6a1a2c3f7c06a79169c51bc1e72aa"/>
+		<Metadata name="Configuration.Интеграция" id="9786f1ce-678f-4a1d-b94d-9a8ab4d42044" configVersion="1f22f26f16a89098d698d617072b8a1df508ddf0"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc" configVersion="7326a456a968cce1100e761e5e16ad224d0d4eb5"/>
 		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма" id="12c629bf-618a-4b25-b8c2-257f5372503b" configVersion="663e0ba2004d0dfb23c66b241fc605a8e169f9f3"/>
-		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма.Form" id="12c629bf-618a-4b25-b8c2-257f5372503b.0" configVersion="e7b7b0d5dfd67725d861e342b50831ddbd84b5b0"/>
-		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.ObjectModule" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc.0" configVersion="d722afa41db39914f3e3a6dcf181bade8837fc1f"/>
-		<Metadata name="InformationRegister.ЕРП_InboxИнтеграции" id="5a9e63a9-abec-468a-b3b6-b1defe28c176" configVersion="245148fc38a78f66829e868086b1f79e4a1e78d5">
+		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.Form.Форма.Form" id="12c629bf-618a-4b25-b8c2-257f5372503b.0" configVersion="8b3b8b44a3731c05307f3b2a125dff1cfe13cd25"/>
+		<Metadata name="DataProcessor.ЕРП_НастройкаИнтеграцииRabbitMQ.ObjectModule" id="2d71b4cf-39d6-45d9-8f3a-62655bd10dfc.0" configVersion="245d1e7c2995560389b42d105616826ed0977dd7"/>
+		<Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox" id="00b8251b-4ddd-4343-8305-6ae7acb48135" configVersion="0be4f422788c17acfaae17e0151b0b462fc889f0">
+			<Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox.EnumValue.Failed" id="1bb05fbe-0533-4b8c-b71a-b1d630eaa554"/>
+			<Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox.EnumValue.Sent" id="3dd7e793-7257-4867-9824-d79b3a9bb9d8"/>
+			<Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox.EnumValue.Pending" id="c25763e3-7e7c-45e8-b26e-44c7c2ad7719"/>
+		</Metadata>
+		<Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR" id="c3c1861a-f962-42ef-88a3-6f2417f8d241" configVersion="6792228eaeb596e0c42f6ba5d1c3b87faf028e7b">
+			<Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR.EnumValue.НеЗарегистрирован" id="166175bd-9db8-4766-9144-e948125cecb2"/>
+			<Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR.EnumValue.Зарегистрирован" id="580dac05-e7ea-4a1c-b02e-1d0a7882883a"/>
+			<Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR.EnumValue.ОжидаетПодтверждения" id="a05d130e-3790-4add-9af3-0a83aee22db7"/>
+		</Metadata>
+		<Metadata name="InformationRegister.ЕРП_InboxИнтеграции" id="5a9e63a9-abec-468a-b3b6-b1defe28c176" configVersion="566da8e2b09a14078021e9dc8b1fd7772532f6ae">
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Dimension.MessageId" id="09216de3-88e6-426f-94f7-275bb6a5ad28"/>
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.PayloadHash" id="202fc4f0-1a50-45f1-abac-fd1d061fe2a5"/>
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.EntityType" id="2befcfd0-51ba-461e-9ad3-6cbdb8d5971c"/>
@@ -41,15 +51,35 @@
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.ProcessingState" id="e56dc314-24e0-4805-bb2f-6c29abe5661e"/>
 			<Metadata name="InformationRegister.ЕРП_InboxИнтеграции.Resource.SourceSystemInstance" id="ec8e1962-339b-4a98-a65d-58c95e7ffb28"/>
 		</Metadata>
+		<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции" id="d4b357ab-63f6-4ff4-ab8f-a0036f4d89c5" configVersion="fa7dcb80061232201fc80ecff43afbf24fdb4b8f">
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Dimension.MessageId" id="05ce29c1-f3f1-405a-92db-1d4c16e39ffc"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.CorrelationId" id="09b0c85c-0681-4890-bb01-3ffa0bd9c164"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.SourceObjectId" id="0afd0c7d-9d3c-4962-a9bd-009e798160fc"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.ОчередьНазначения" id="10f19b45-711a-4c38-82dc-c483860b5332"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EventType" id="130b8c12-c9f3-4974-8061-5ad6f50cc1f9"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.CreatedAtUtc" id="2337071d-491c-4b95-9cfd-28dc095f1f56"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.CausationId" id="2cbaa81f-2c15-41b8-83b4-9866a81d8d8e"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.LastError" id="39b76de2-06b7-4d0c-92dc-cbb22c1cae6e"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.ИдентификаторОбработчика" id="4c95e2c1-5a3d-4a93-8d9f-2b7a6c1e5f30"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EntityId" id="65826ae1-bd9c-47da-9d8b-91b700bd052f"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.PayloadJSON" id="687c56ac-5118-4069-b6b3-7bf39b65a7ab"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.ВремяБлокировкиДо" id="8d6f5d9a-2b9a-4a30-9c10-1a6c2f4b8e71"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EntityVersion" id="93a8f08d-73d8-4381-af11-f334521b5d4d"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.NextAttemptAtUtc" id="93b7d2a5-fa67-4525-8f90-1e552d122a13"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.DeliveryState" id="b63adc7b-90dd-4226-8518-542d8057a5ec"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.AttemptCount" id="d394545b-4d2d-4044-a3b9-97d21da8dd1e"/>
+			<Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EntityType" id="e394cc4e-98bb-4100-882d-2b35c63b6d26"/>
+		</Metadata>
 		<Metadata name="InformationRegister.ЕРП_БлокировкаПриемаRabbitMQ" id="c4f966e8-8ebc-4e20-af95-bdfd5d4704ab" configVersion="22644d35ab9853a3e2b04bdc85c5b3b493227342">
 			<Metadata name="InformationRegister.ЕРП_БлокировкаПриемаRabbitMQ.Dimension.Ключ" id="869cfd1b-1acf-4180-838e-2251d1bd17d0"/>
 		</Metadata>
-		<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ" id="41d0ddcc-528e-44fd-9c8f-c1c5e3a8c42b" configVersion="14a477c75e44617a0cdfa951307e35c0543112f6">
+		<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ" id="41d0ddcc-528e-44fd-9c8f-c1c5e3a8c42b" configVersion="a532aefa1fc084cdeb03eca5bf2b86060c358b10">
 			<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ.Resource.Сервер" id="496e5d90-e124-4a0b-814f-3081c899d95f"/>
 			<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ.Resource.Порт" id="6cfb4b71-0ba4-448d-879d-206204ae712f"/>
 			<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ.Resource.Пользователь" id="778d1b51-9c62-4b10-8c20-c51c1c95f865"/>
 			<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ.Resource.ВиртуальныйХост" id="a6a2a685-e051-4cd2-a52d-7fb4557ef41d"/>
 			<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ.Resource.Пароль" id="cf56fbfa-0d3f-4cf6-af56-7fe70c47ef3b"/>
+			<Metadata name="InformationRegister.ЕРП_НастройкиИнтеграцииRabbitMQ.Resource.SourceSystemInstance" id="f9f0c4e7-6d51-4a2d-9f31-1c4e7a8b2d10"/>
 		</Metadata>
 		<Metadata name="InformationRegister.ЕРП_ПовторыСозданияНоменклатуры" id="b1000000-0000-4000-8000-000000000078" configVersion="3be8341d9229935eaadb188b44dd8653ef3d809b">
 			<Metadata name="InformationRegister.ЕРП_ПовторыСозданияНоменклатуры.Dimension.UUIDНоменклатуры" id="b1000000-0000-4000-8000-000000000087"/>
@@ -59,7 +89,20 @@
 			<Metadata name="InformationRegister.ЕРП_ПовторыСозданияНоменклатуры.Resource.УведомлениеОбОшибкеСоздано" id="b1000000-0000-4000-8000-00000000008b"/>
 			<Metadata name="InformationRegister.ЕРП_ПовторыСозданияНоменклатуры.Resource.УведомлениеОбУспехеСоздано" id="b1000000-0000-4000-8000-00000000008c"/>
 		</Metadata>
-		<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции" id="9207b371-39f5-485c-88f6-68bccd317f2a" configVersion="6b870744b4beaf0d40adac519c22b2e1fa9c8144">
+		<Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры" id="a1000000-0000-4000-8000-000000000001" configVersion="f08c271723783693a81711b08df9028512b2b503">
+			<Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры.Dimension.SourceSystemInstance" id="a1000000-0000-4000-8000-000000000016"/>
+			<Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры.Dimension.SourceObjectIdPDM" id="a1000000-0000-4000-8000-000000000017"/>
+			<Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры.Resource.ЛокальнаяГруппаERP" id="a1000000-0000-4000-8000-000000000018"/>
+		</Metadata>
+		<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов" id="b1cafda2-9ca2-4172-99b6-f02ee058ae4d" configVersion="565a09181e27921e540c6e8eb87369cc0f691dbe">
+			<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.ЛокальныйОбъект" id="11e0c160-7464-49f5-8e55-8bcced0d9310"/>
+			<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.СтатусРегистрацииВ_EOR" id="63eee076-17d9-4005-ba21-b7ad129b50bd"/>
+			<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Dimension.EntityId" id="7429d9b2-09da-49ae-ab73-cecf1c68ea12"/>
+			<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Dimension.EntityType" id="cc939032-268d-49d9-8442-30c97cd63b3b"/>
+			<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.SourceSystemInstance" id="e7d423ed-1d4d-457d-933c-fca51ebec480"/>
+			<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.SourceObjectIdPDM" id="f0e055f4-552b-45eb-9f40-ee12ee75e548"/>
+		</Metadata>
+		<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции" id="9207b371-39f5-485c-88f6-68bccd317f2a" configVersion="6660a3d13fc1896969d5cb28505d003f812734ad">
 			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Resource.LastAppliedAtUtc" id="09bc8b6b-97b3-477a-8efe-264295c7a416"/>
 			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Dimension.EntityId" id="0d7301cf-6d73-462f-99b2-c8d5702b7293"/>
 			<Metadata name="InformationRegister.ЕРП_СостоянияИнтеграции.Resource.LastAppliedEntityVersion" id="4e4e59fb-1b35-4506-ac73-6927cffe6e1d"/>
@@ -69,10 +112,9 @@
 		</Metadata>
 		<Metadata name="Language.Русский" id="3da1c7c4-c1d6-4219-b3b9-35ec1e844d8d" configVersion="bf8f02321fa5eaa873f0426f9e0c7a7d838c3b8d"/>
 		<Metadata name="Role.Интеграция_ОсновнаяРоль" id="8b2cdae3-a921-4d0f-a8b7-1363efda21ec" configVersion="ff2150c3c3f5632458b46a9f6a2c5f108d088084"/>
-		<Metadata name="ScheduledJob.ЕРП_ПриемНоменклатурыИзPDM" id="bb787412-25e6-42ba-9c53-4e1cdafd1934" configVersion="251cfe4df8963aaa5e6d1b03ada47c5f5ba078bb"/>
+		<Metadata name="ScheduledJob.ЕРП_ОбменС_EOR" id="fb855117-c749-480e-b271-35db1959d88a" configVersion="41b0437713aa6202d64a9536c2c84a69e8e2a3db"/>
+		<Metadata name="ScheduledJob.ЕРП_ПриемНоменклатурыИзPDM" id="bb787412-25e6-42ba-9c53-4e1cdafd1934" configVersion="c16539875f19b732bd7a3cd45b4d3c29733800fc"/>
 		<Metadata name="ScheduledJob.ЕРП_ПриемНоменклатурыИзPDM.Schedule" id="bb787412-25e6-42ba-9c53-4e1cdafd1934.0" configVersion="6ec863ca8151018bf0ca37eaf581bae5b73040eb"/>
 		<Metadata name="Subsystem.Администрирование" id="f838cd70-67e3-4fcf-952e-da7212db1c9c" configVersion="97d1970e297a98c60c24f6b50cdafbcd7369b890"/>
-	<Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов" id="b1cafda2-9ca2-4172-99b6-f02ee058ae4d" configVersion="1b0a08943e662fd3588607b77635f9bfd2e90ba0"><Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Dimension.EntityType" id="cc939032-268d-49d9-8442-30c97cd63b3b"/><Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Dimension.EntityId" id="7429d9b2-09da-49ae-ab73-cecf1c68ea12"/><Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.ЛокальныйОбъект" id="11e0c160-7464-49f5-8e55-8bcced0d9310"/><Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.SourceSystemInstance" id="e7d423ed-1d4d-457d-933c-fca51ebec480"/><Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.SourceObjectIdPDM" id="f0e055f4-552b-45eb-9f40-ee12ee75e548"/><Metadata name="InformationRegister.ЕРП_СоответствиеОбъектов.Resource.СтатусРегистрацииВ_EOR" id="63eee076-17d9-4005-ba21-b7ad129b50bd"/></Metadata><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции" id="d4b357ab-63f6-4ff4-ab8f-a0036f4d89c5" configVersion="cbc558c01b90475d87acf50d4ceccd6863ddcf54"><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Dimension.MessageId" id="05ce29c1-f3f1-405a-92db-1d4c16e39ffc"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.CreatedAtUtc" id="2337071d-491c-4b95-9cfd-28dc095f1f56"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.ОчередьНазначения" id="10f19b45-711a-4c38-82dc-c483860b5332"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EventType" id="130b8c12-c9f3-4974-8061-5ad6f50cc1f9"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EntityType" id="e394cc4e-98bb-4100-882d-2b35c63b6d26"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EntityId" id="65826ae1-bd9c-47da-9d8b-91b700bd052f"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.SourceObjectId" id="0afd0c7d-9d3c-4962-a9bd-009e798160fc"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.EntityVersion" id="93a8f08d-73d8-4381-af11-f334521b5d4d"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.CorrelationId" id="09b0c85c-0681-4890-bb01-3ffa0bd9c164"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.CausationId" id="2cbaa81f-2c15-41b8-83b4-9866a81d8d8e"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.PayloadJSON" id="687c56ac-5118-4069-b6b3-7bf39b65a7ab"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.DeliveryState" id="b63adc7b-90dd-4226-8518-542d8057a5ec"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.AttemptCount" id="d394545b-4d2d-4044-a3b9-97d21da8dd1e"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.NextAttemptAtUtc" id="93b7d2a5-fa67-4525-8f90-1e552d122a13"/><Metadata name="InformationRegister.ЕРП_OutboxИнтеграции.Resource.LastError" id="39b76de2-06b7-4d0c-92dc-cbb22c1cae6e"/></Metadata><Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR" id="c3c1861a-f962-42ef-88a3-6f2417f8d241" configVersion="62c0974df0a6205223298c3f00e09ed94c0136d7"><Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR.EnumValue.НеЗарегистрирован" id="166175bd-9db8-4766-9144-e948125cecb2"/><Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR.EnumValue.ОжидаетПодтверждения" id="a05d130e-3790-4add-9af3-0a83aee22db7"/><Metadata name="Enum.ЕРП_СтатусыРегистрацииВ_EOR.EnumValue.Зарегистрирован" id="580dac05-e7ea-4a1c-b02e-1d0a7882883a"/></Metadata><Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox" id="00b8251b-4ddd-4343-8305-6ae7acb48135" configVersion="f1d74db2fe52141b024dfa9c0944e27bcefa1ceb"><Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox.EnumValue.Pending" id="c25763e3-7e7c-45e8-b26e-44c7c2ad7719"/><Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox.EnumValue.Sent" id="3dd7e793-7257-4867-9824-d79b3a9bb9d8"/><Metadata name="Enum.ЕРП_СтатусыДоставкиOutbox.EnumValue.Failed" id="1bb05fbe-0533-4b8c-b71a-b1d630eaa554"/></Metadata><Metadata name="ScheduledJob.ЕРП_ОбменС_EOR" id="fb855117-c749-480e-b271-35db1959d88a" configVersion="0048c22b5007b92589065cb8c48ea0fc5594ce11"/><Metadata name="ScheduledJob.ЕРП_ОбменС_EOR.Schedule" id="fb855117-c749-480e-b271-35db1959d88a.0" configVersion="0048c22b5007b92589065cb8c48ea0fc5594ce11"/>
-		<Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры" id="a1000000-0000-4000-8000-000000000001"><Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры.Dimension.SourceSystemInstance" id="a1000000-0000-4000-8000-000000000016"/><Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры.Dimension.SourceObjectIdPDM" id="a1000000-0000-4000-8000-000000000017"/><Metadata name="InformationRegister.ЕРП_СоответствиеГруппНоменклатуры.Resource.ЛокальнаяГруппаERP" id="a1000000-0000-4000-8000-000000000018"/></Metadata>
 	</ConfigVersions>
 </ConfigDumpInfo>
